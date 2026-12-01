@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABM Προσομοιωτής Καστών, Πλούτου, Gini & Pareto | Έως 1.000 Agents & Ελλάδα</title>
+  <title>ABM Προσομοιωτής Καστών, Συναλλαγών Ελίτ, Χρεοκοπιών & Κληρονομιάς</title>
   <style>
     :root {
       --bg: #060b16;
@@ -18,7 +18,7 @@
       --rose: #fb7185;
       --gold: #facc15;
       --violet: #c084fc;
-      --wall: #e2e8f0;
+      --orange: #fb923c;
     }
 
     * { box-sizing: border-box; }
@@ -33,7 +33,7 @@
     }
 
     .container {
-      max-width: 1400px;
+      max-width: 1460px;
       margin: 0 auto;
     }
 
@@ -48,15 +48,15 @@
 
     h1 {
       margin: 0 0 4px 0;
-      font-size: 1.5rem;
+      font-size: 1.46rem;
       letter-spacing: -0.02em;
     }
 
     .subtitle {
       margin: 0;
       color: var(--muted);
-      font-size: 0.88rem;
-      max-width: 880px;
+      font-size: 0.86rem;
+      max-width: 920px;
     }
 
     .pills {
@@ -81,6 +81,11 @@
       border-color: rgba(250, 204, 21, 0.35);
     }
 
+    .pill.rose {
+      color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
     .pill.violet {
       color: var(--violet);
       border-color: rgba(192, 132, 252, 0.35);
@@ -100,7 +105,7 @@
       padding: 8px 12px;
       border-radius: 9px;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
       transition: all 0.14s ease;
     }
@@ -134,12 +139,12 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 368px 1fr;
       gap: 16px;
       align-items: start;
     }
 
-    @media (max-width: 1060px) {
+    @media (max-width: 1100px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -152,7 +157,7 @@
     }
 
     .section-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--sky);
@@ -160,6 +165,9 @@
       margin: 12px 0 8px 0;
       padding-top: 10px;
       border-top: 1px solid rgba(32, 49, 82, 0.7);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .section-label:first-child {
@@ -168,8 +176,27 @@
       border-top: none;
     }
 
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      text-transform: none;
+      letter-spacing: 0;
+      cursor: pointer;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .toggle-inline input {
+      accent-color: var(--emerald);
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+    }
+
     .control {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .control:last-child {
@@ -181,25 +208,25 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .control label {
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 600;
     }
 
     .control .val {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--sky);
       font-variant-numeric: tabular-nums;
     }
 
     .control .hint {
-      font-size: 0.73rem;
+      font-size: 0.71rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     input[type="range"] {
@@ -262,7 +289,7 @@
       gap: 10px;
     }
 
-    @media (max-width: 1200px) {
+    @media (max-width: 1240px) {
       .kpi-row { grid-template-columns: repeat(3, 1fr); }
     }
 
@@ -284,7 +311,7 @@
     }
 
     .kpi-n {
-      font-size: 1.2rem;
+      font-size: 1.16rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
@@ -297,12 +324,12 @@
 
     .viz-split {
       display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
+      grid-template-columns: 1.16fr 0.84fr;
       gap: 14px;
       align-items: start;
     }
 
-    @media (max-width: 1140px) {
+    @media (max-width: 1160px) {
       .viz-split { grid-template-columns: 1fr; }
     }
 
@@ -324,21 +351,33 @@
 
     .box-title {
       margin: 0;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
     }
 
     .box-sub {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
     }
 
     #gridCanvas {
       width: 100%;
-      height: 455px;
+      height: 465px;
       display: block;
       border-radius: 8px;
       background: #050a14;
+      cursor: crosshair;
+    }
+
+    .inspector-bar {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0d162a;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
     }
 
     .charts-col {
@@ -349,7 +388,7 @@
 
     .charts-col canvas {
       width: 100%;
-      height: 142px;
+      height: 145px;
       display: block;
     }
 
@@ -377,9 +416,9 @@
     }
 
     .feed {
-      max-height: 125px;
+      max-height: 135px;
       overflow-y: auto;
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: #cbd5e1;
     }
 
@@ -392,6 +431,21 @@
       margin-bottom: 0;
     }
 
+    .trade-ev {
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .bankrupt-ev {
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    .birth-ev {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
     .jump-ev {
       color: var(--gold);
       font-weight: 700;
@@ -402,14 +456,15 @@
   <div class="container">
     <header>
       <div>
-        <h1>Πολυεπίπεδη ABM Προσομοίωση: Κάστες, Πλούτος, Διάχυση, Gini & Pareto</h1>
+        <h1>ABM Προσομοιωτής: Κάστες, Συναλλαγές Ελίτ, Χρεοκοπίες, Κληρονομιά &amp; Ελλάδα</h1>
         <p class="subtitle">
-          Πλέγμα έως <strong>1.000 πρακτόρων</strong> με ανώτερη («ολιγαρχική»), μεσαία και κατώτερη κάστα, ευρύτερο κύκλο «προικισμένων» πρακτόρων που μεταπηδούν εντός των τειχών, μετρήσιμη διάχυση δεξιοτήτων/πλούτου, καμπύλες Lorenz & Pareto και σύγκριση με την Ελλάδα (~0,32).
+          Πλέγμα έως <strong>100×100</strong> και έως <strong>1.000 πρακτόρων</strong>, ορίζοντας έως <strong>2.000 κύκλους</strong>, τυχαίες συναλλαγές πλούσιων πρακτόρων σε κοινό κελί εντός τειχών με βαρύτητα ικανοτήτων, χρεοκοπίες και έξοδο από τα τείχη, κύκλος ζωής–θανάτου με χαμηλό ρυθμό αντικατάστασης, φόρος κληρονομιάς και διαδοχή.
         </p>
       </div>
       <div class="pills">
-        <span class="pill" id="tickPill">Κύκλος: 0 / 200</span>
-        <span class="pill gold" id="jumpPill">Μεταπηδήσεις: 0</span>
+        <span class="pill" id="tickPill">Κύκλος: 0 / 500</span>
+        <span class="pill gold" id="tradePill">Συναλλαγές: 0</span>
+        <span class="pill rose" id="bankruptPill">Χρεοκοπίες Ελίτ: 0</span>
         <span class="pill violet" id="diffPill">vs Ελλάδα: 0,00</span>
       </div>
     </header>
@@ -417,32 +472,126 @@
     <div class="toolbar">
       <button class="btn primary" id="playBtn">▶ Εκτέλεση (Play)</button>
       <button class="btn" id="stepBtn">+1 Κύκλος</button>
-      <button class="btn" id="step20Btn">+20 Κύκλοι</button>
+      <button class="btn" id="step50Btn">+50 Κύκλοι</button>
       <button class="btn danger" id="resetBtn">↺ Επαναφορά</button>
       <button class="btn active" data-preset="greece">Σύγκριση Ελλάδα (~0,32)</button>
-      <button class="btn" data-preset="casteLock">Κλειστή Κάστα & Υψηλή Αυτοματοποίηση (92%)</button>
-      <button class="btn" data-preset="highDiffusion">Υψηλή Διάχυση, Κινητικότητα & UBI 1.500€</button>
+      <button class="btn" data-preset="eliteArena">Σκληρός Ανταγωνισμός Ελίτ &amp; Χρεοκοπίες</button>
+      <button class="btn" data-preset="dynasty">Δυναστική Κληρονομιά &amp; Χαμηλός Φόρος</button>
+      <button class="btn" data-preset="highDiffusion">Υψηλή Διάχυση, Κληρονομικός Φόρος &amp; UBI</button>
     </div>
 
     <div class="layout">
       <aside class="card">
-        <div class="section-label">Πληθυσμός & Δυναμική Πλέγματος</div>
+        <div class="section-label">Πλέγμα, Κύκλοι &amp; Πληθυσμός</div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="maxTicksSlider">Μέγιστος Ορίζοντας Κύκλων</label>
+            <span class="val" id="maxTicksVal">500</span>
+          </div>
+          <div class="hint">100 – 2.000 κύκλοι.</div>
+          <input type="range" id="maxTicksSlider" min="100" max="2000" step="50" value="500" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="gridSizeSlider">Μέγεθος Πλέγματος (N × N)</label>
+            <span class="val" id="gridSizeVal">50 × 50</span>
+          </div>
+          <div class="hint">20 × 20 έως 100 × 100 κελιά.</div>
+          <input type="range" id="gridSizeSlider" min="20" max="100" step="5" value="50" />
+        </div>
 
         <div class="control">
           <div class="control-top">
             <label for="popSlider">Πλήθος Πρακτόρων (Agents)</label>
             <span class="val" id="popVal">400</span>
           </div>
-          <div class="hint">100 – 1.000 πράκτορες: το πλέγμα προσαρμόζεται δυναμικά στο μέγεθος πληθυσμού.</div>
-          <input type="range" id="popSlider" min="100" max="1000" step="50" value="400" />
+          <div class="hint">50 – 1.000 πράκτορες.</div>
+          <input type="range" id="popSlider" min="50" max="1000" step="50" value="400" />
         </div>
+
+        <div class="section-label">
+          <span>Συναλλαγές Ελίτ (Εντός Τειχών)</span>
+          <label class="toggle-inline" for="eliteTradeToggle">
+            <input type="checkbox" id="eliteTradeToggle" checked />
+            Ενεργές
+          </label>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="tradeFreqSlider">Πιθανότητα Συναλλαγής σε Κοινό Κελί</label>
+            <span class="val" id="tradeFreqVal">65%</span>
+          </div>
+          <div class="hint">0% – 100%: όταν εσωτερικοί πλούσιοι agents βρεθούν στο ίδιο κελί.</div>
+          <input type="range" id="tradeFreqSlider" min="0" max="100" step="1" value="65" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="eliteSkillSlider">Επίπεδο &amp; Βαρύτητα Ικανότητας Ελίτ</label>
+            <span class="val" id="eliteSkillVal">55%</span>
+          </div>
+          <div class="hint">0% – 100%: διαφορά ικανοτήτων εντός τειχών και επίδρασή της στο αποτέλεσμα (vs τύχη).</div>
+          <input type="range" id="eliteSkillSlider" min="0" max="100" step="1" value="55" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="tradeRiskSlider">Ένταση Ρίσκου &amp; Όριο Χρεοκοπίας</label>
+            <span class="val" id="tradeRiskVal">45%</span>
+          </div>
+          <div class="hint">0% – 100%: μέγεθος κέρδους/ζημίας και πτώση κάτω από το κατώφλι χρεοκοπίας.</div>
+          <input type="range" id="tradeRiskSlider" min="0" max="100" step="1" value="45" />
+        </div>
+
+        <div class="section-label">Κύκλος Ζωής–Θανάτου &amp; Κληρονομιά</div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="replacementSlider">Ρυθμός Αντικατάστασης / Θνησιμότητας</label>
+            <span class="val" id="replacementVal">1,2%</span>
+          </div>
+          <div class="hint">0,2% – 6,0% ανά κύκλο (χαμηλός ρυθμός διατηρεί τις γενιές).</div>
+          <input type="range" id="replacementSlider" min="0.2" max="6.0" step="0.2" value="1.2" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="fertilitySlider">Ρυθμός Γέννησης Απογόνων</label>
+            <span class="val" id="fertilityVal">1,2%</span>
+          </div>
+          <div class="hint">0,2% – 6,0% ανά κύκλο: γέννηση απογόνων σε γειτονικά κελιά.</div>
+          <input type="range" id="fertilitySlider" min="0.2" max="6.0" step="0.2" value="1.2" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="inhTaxSlider">Φόρος Κληρονομιάς (Πριν τους Διαδόχους)</label>
+            <span class="val" id="inhTaxVal">20%</span>
+          </div>
+          <div class="hint">0% – 80%: φόρος επί της περιουσίας κατά τον θάνατο πριν τη μεταβίβαση.</div>
+          <input type="range" id="inhTaxSlider" min="0" max="80" step="1" value="20" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="heirsSlider">Πλήθος Διαδόχων ανά Κληρονομιά</label>
+            <span class="val" id="heirsVal">2 διάδοχοι</span>
+          </div>
+          <div class="hint">1 – 4 διαδόχους: επιμερισμός καθαρής κληρονομιάς στους απογόνους/διαδόχους.</div>
+          <input type="range" id="heirsSlider" min="1" max="4" step="1" value="2" />
+        </div>
+
+        <div class="section-label">Διάχυση, Κάστες &amp; Αναδιανομή</div>
 
         <div class="control">
           <div class="control-top">
             <label for="diffusionSlider">Συντελεστής Διάχυσης (Συμμετοχή/Δεξιότητες)</label>
             <span class="val" id="diffusionVal">25%</span>
           </div>
-          <div class="hint">0% – 100%: διάχυση γνώσης/δεξιοτήτων και κοινωνικής συμμετοχής μεταξύ γειτονικών πρακτόρων.</div>
+          <div class="hint">0% – 100%: διάχυση δεξιοτήτων και συμμετοχής.</div>
           <input type="range" id="diffusionSlider" min="0" max="100" step="1" value="25" />
         </div>
 
@@ -451,18 +600,16 @@
             <label for="gateSlider">Διαπερατότητα Τειχών (Μεταπηδήσεις)</label>
             <span class="val" id="gateSliderVal">25%</span>
           </div>
-          <div class="hint">0% – 100%: δυνατότητα «προικισμένων» πρακτόρων του ευρύτερου κύκλου να περάσουν εντός των τειχών.</div>
+          <div class="hint">0% – 100%: είσοδος «προικισμένων» πρακτόρων εντός των τειχών.</div>
           <input type="range" id="gateSlider" min="0" max="100" step="1" value="25" />
         </div>
 
-        <div class="section-label">Τεχνολογία, Φορολογία & Αναδιανομή</div>
-
         <div class="control">
           <div class="control-top">
-            <label for="autoSlider">Αντικατάσταση από Ρομπότ & AI</label>
+            <label for="autoSlider">Αντικατάσταση από Ρομπότ &amp; AI</label>
             <span class="val" id="autoSliderVal">55%</span>
           </div>
-          <div class="hint">0% – 100%: βαθμός αυτοματοποίησης εργασίας και συγκέντρωσης ρομποτικού κεφαλαίου.</div>
+          <div class="hint">0% – 100%: αυτοματοποίηση εργασίας και κεφαλαίου.</div>
           <input type="range" id="autoSlider" min="0" max="100" step="1" value="55" />
         </div>
 
@@ -471,7 +618,7 @@
             <label for="taxSlider">Φορολόγηση Κεφαλαίου / Ρομπότ</label>
             <span class="val" id="taxSliderVal">15%</span>
           </div>
-          <div class="hint">0% – 65%: φορολογική αναδιανομή προς UBI και δημόσια/κοινωνική κάλυψη.</div>
+          <div class="hint">0% – 65%: αναδιανομή προς UBI.</div>
           <input type="range" id="taxSlider" min="0" max="65" step="1" value="15" />
         </div>
 
@@ -480,12 +627,12 @@
             <label for="ubiSlider">Στόχος UBI / Κοινωνικού Μερίσματος</label>
             <span class="val" id="ubiSliderVal">450 €</span>
           </div>
-          <div class="hint">0 € – 2.000 € / κύκλο: σταθερό πάτωμα που περιορίζεται αν δεν επαρκούν τα φορολογικά έσοδα.</div>
+          <div class="hint">0 € – 2.000 € / κύκλο.</div>
           <input type="range" id="ubiSlider" min="0" max="2000" step="50" value="450" />
         </div>
 
         <div class="caste-bars">
-          <h3>Κοινωνικές Κάστες & Συμμετοχή στο Συνολικό Εισόδημα</h3>
+          <h3>Κοινωνικές Κάστες &amp; Συμμετοχή στο Συνολικό Εισόδημα</h3>
 
           <div class="caste-row">
             <div class="caste-meta">
@@ -524,7 +671,7 @@
             <div class="kpi">
               <div class="kpi-t">Gini Πλούτου</div>
               <div class="kpi-n" id="kpiGiniWealth">0,54</div>
-              <div class="kpi-s">Συγκέντρωση κεφαλαίου</div>
+              <div class="kpi-s" id="kpiEliteSkillAvg">Μ.Ο. ικαν. ελίτ: —</div>
             </div>
             <div class="kpi">
               <div class="kpi-t">Μετρήσιμη Διάχυση (D)</div>
@@ -537,14 +684,14 @@
               <div class="kpi-s" id="kpiBot50">Κάτω 50%: 27,0%</div>
             </div>
             <div class="kpi">
-              <div class="kpi-t">Εντός Τειχών / Προικισμένοι</div>
-              <div class="kpi-n" id="kpiInnerGifted">0 / 0</div>
-              <div class="kpi-s" id="kpiJumpRate">Μεταπηδήσεις: 0</div>
+              <div class="kpi-t">Συναλλαγές / Χρεοκοπίες</div>
+              <div class="kpi-n" id="kpiTradesBankrupts">0 / 0</div>
+              <div class="kpi-s" id="kpiBirthsDeaths">Γενν.: 0 | Θάν.: 0</div>
             </div>
             <div class="kpi">
-              <div class="kpi-t">Καταβαλλόμενο UBI</div>
-              <div class="kpi-n" id="kpiPaidUbi">450 €</div>
-              <div class="kpi-s" id="kpiEmpRate">Απασχόληση: 75%</div>
+              <div class="kpi-t">Κληρονομημένος Πλούτος</div>
+              <div class="kpi-n" id="kpiInheritedTotal">0 €</div>
+              <div class="kpi-s" id="kpiInhTaxPaid">Φόρος κληρ.: 0 €</div>
             </div>
           </div>
         </section>
@@ -552,35 +699,38 @@
         <section class="card viz-split">
           <div class="box">
             <div class="box-head">
-              <h2 class="box-title">Πλέγμα Πρακτόρων, Κλειστά Τείχη Κάστης & Μεταπηδήσεις</h2>
-              <span class="box-sub">Χρυσός δακτύλιος = «προικισμένος» κύκλος | Χρυσή λάμψη = μεταπήδηση εντός τειχών</span>
+              <h2 class="box-title" id="gridBoxTitle">Πλέγμα 50×50 | Κάστες, Συναλλαγές Ελίτ, Χρεοκοπίες &amp; Κληρονομιά</h2>
+              <span class="box-sub">Πορτοκαλί κύκλος = συναλλαγή ελίτ | Κόκκινος σταυρός = χρεοκοπία | Πράσινος = απόγονος</span>
             </div>
-            <canvas id="gridCanvas" width="720" height="455"></canvas>
+            <canvas id="gridCanvas" width="740" height="465"></canvas>
+            <div class="inspector-bar" id="inspectorBar">
+              Κάνε κλικ ή πέρασε το ποντίκι πάνω από ένα κελί του πλέγματος για επιθεώρηση πρακτόρων, ικανοτήτων, πλούτου και γενιάς.
+            </div>
           </div>
 
           <div class="charts-col">
             <div class="box">
               <div class="box-head">
-                <h2 class="box-title">Καμπύλες Lorenz: Εισόδημα & Πλούτος vs Ελλάδα (~0,32)</h2>
+                <h2 class="box-title">Καμπύλες Lorenz: Εισόδημα &amp; Πλούτος vs Ελλάδα (~0,32)</h2>
                 <span class="box-sub">Κυανό = Εισόδημα | Κίτρινο = Πλούτος | Μωβ = Ελλάδα</span>
               </div>
-              <canvas id="lorenzCanvas" width="460" height="142"></canvas>
+              <canvas id="lorenzCanvas" width="470" height="145"></canvas>
             </div>
 
             <div class="box">
               <div class="box-head">
-                <h2 class="box-title">Κατανομή Pareto Εισοδήματος & Πλούτου (D1–D10)</h2>
+                <h2 class="box-title">Κατανομή Pareto Εισοδήματος &amp; Πλούτου (D1–D10)</h2>
                 <span class="box-sub">Πράσινο/Κεχριμπαρί = Εισόδημα | Περίγραμμα = Πλούτος</span>
               </div>
-              <canvas id="paretoCanvas" width="460" height="142"></canvas>
+              <canvas id="paretoCanvas" width="470" height="145"></canvas>
             </div>
 
             <div class="box">
               <div class="box-head">
-                <h2 class="box-title">Εξέλιξη Gini & Μετρήσιμης Διάχυσης ανά Κύκλο</h2>
+                <h2 class="box-title">Εξέλιξη Gini &amp; Μετρήσιμης Διάχυσης ανά Κύκλο</h2>
                 <span class="box-sub">Ροζ = Gini | Σμαραγδί = Δείκτης Διάχυσης (0–1)</span>
               </div>
-              <canvas id="trendCanvas" width="460" height="142"></canvas>
+              <canvas id="trendCanvas" width="470" height="145"></canvas>
             </div>
           </div>
         </section>
@@ -592,20 +742,20 @@
               <span class="box-sub">Σημείο αναφοράς: Gini ≈ 0,32 (31,6%)</span>
             </div>
             <p id="greeceNarrative">
-              Η σύγχρονη Ελλάδα εμφανίζει μέτρια/στάνταρ εισοδηματική ανισότητα (Gini γύρω στο 0,32), με έντονη σημασία της οικογενειακής/περιουσιακής βάσης, της μικρομεσαίας διάρθρωσης και της κοινωνικής προστασίας.
+              Η σύγχρονη Ελλάδα παρουσιάζει μέτρια εισοδηματική ανισότητα (Gini ≈ 0,32), με έντονο ρόλο της οικογενειακής/κληρονομικής περιουσίας, της μικρομεσαίας διάρθρωσης και των κοινωνικών μεταβιβάσεων.
             </p>
             <p id="dynamicComparison">
-              Παρακολούθησε πώς η αύξηση του πλήθους των πρακτόρων, της διάχυσης και του UBI μετακινεί το μοντέλο σε σχέση με το ελληνικό σημείο αναφοράς.
+              Παρακολούθησε πώς οι συναλλαγές εντός των τειχών, η διαφορά ικανοτήτων, οι χρεοκοπίες και η κληρονομιά μεταβάλλουν το Gini και τον πλούτο σε σχέση με την Ελλάδα.
             </p>
           </div>
 
           <div class="box">
             <div class="box-head">
-              <h2 class="box-title">Μετρήσιμη Διάχυση & Καταγραφή Μεταπηδήσεων</h2>
-              <span class="box-sub">Ζωντανό ημερολόγιο πρακτόρων</span>
+              <h2 class="box-title">Ζωντανό Ημερολόγιο: Συναλλαγές Ελίτ, Χρεοκοπίες &amp; Κληρονομιές</h2>
+              <span class="box-sub">Τελευταία γεγονότα</span>
             </div>
             <div class="feed" id="eventFeed">
-              <p>Έτοιμο για εκτέλεση. Μπορείς να σύρεις το πλήθος πρακτόρων έως τους 1.000 agents ανά πάσα στιγμή.</p>
+              <p>Έτοιμο. Οι συναλλαγές ενεργοποιούνται όταν agents εντός των τειχών βρεθούν σε κοινό κελί.</p>
             </div>
           </div>
         </section>
@@ -615,16 +765,34 @@
 
   <script>
     const GREECE_GINI = 0.316;
-    const MAX_TICKS = 200;
 
+    const maxTicksSlider = document.getElementById('maxTicksSlider');
+    const gridSizeSlider = document.getElementById('gridSizeSlider');
     const popSlider = document.getElementById('popSlider');
+    const eliteTradeToggle = document.getElementById('eliteTradeToggle');
+    const tradeFreqSlider = document.getElementById('tradeFreqSlider');
+    const eliteSkillSlider = document.getElementById('eliteSkillSlider');
+    const tradeRiskSlider = document.getElementById('tradeRiskSlider');
+    const replacementSlider = document.getElementById('replacementSlider');
+    const fertilitySlider = document.getElementById('fertilitySlider');
+    const inhTaxSlider = document.getElementById('inhTaxSlider');
+    const heirsSlider = document.getElementById('heirsSlider');
     const diffusionSlider = document.getElementById('diffusionSlider');
     const gateSlider = document.getElementById('gateSlider');
     const autoSlider = document.getElementById('autoSlider');
     const taxSlider = document.getElementById('taxSlider');
     const ubiSlider = document.getElementById('ubiSlider');
 
+    const maxTicksVal = document.getElementById('maxTicksVal');
+    const gridSizeVal = document.getElementById('gridSizeVal');
     const popVal = document.getElementById('popVal');
+    const tradeFreqVal = document.getElementById('tradeFreqVal');
+    const eliteSkillVal = document.getElementById('eliteSkillVal');
+    const tradeRiskVal = document.getElementById('tradeRiskVal');
+    const replacementVal = document.getElementById('replacementVal');
+    const fertilityVal = document.getElementById('fertilityVal');
+    const inhTaxVal = document.getElementById('inhTaxVal');
+    const heirsVal = document.getElementById('heirsVal');
     const diffusionVal = document.getElementById('diffusionVal');
     const gateSliderVal = document.getElementById('gateSliderVal');
     const autoSliderVal = document.getElementById('autoSliderVal');
@@ -632,7 +800,8 @@
     const ubiSliderVal = document.getElementById('ubiSliderVal');
 
     const tickPill = document.getElementById('tickPill');
-    const jumpPill = document.getElementById('jumpPill');
+    const tradePill = document.getElementById('tradePill');
+    const bankruptPill = document.getElementById('bankruptPill');
     const diffPill = document.getElementById('diffPill');
 
     const upperShareLabel = document.getElementById('upperShareLabel');
@@ -645,16 +814,18 @@
     const kpiGiniInc = document.getElementById('kpiGiniInc');
     const kpiGreeceComp = document.getElementById('kpiGreeceComp');
     const kpiGiniWealth = document.getElementById('kpiGiniWealth');
+    const kpiEliteSkillAvg = document.getElementById('kpiEliteSkillAvg');
     const kpiDiffusionMetric = document.getElementById('kpiDiffusionMetric');
     const kpiGapMetric = document.getElementById('kpiGapMetric');
     const kpiTop20 = document.getElementById('kpiTop20');
     const kpiBot50 = document.getElementById('kpiBot50');
-    const kpiInnerGifted = document.getElementById('kpiInnerGifted');
-    const kpiJumpRate = document.getElementById('kpiJumpRate');
-    const kpiPaidUbi = document.getElementById('kpiPaidUbi');
-    const kpiEmpRate = document.getElementById('kpiEmpRate');
+    const kpiTradesBankrupts = document.getElementById('kpiTradesBankrupts');
+    const kpiBirthsDeaths = document.getElementById('kpiBirthsDeaths');
+    const kpiInheritedTotal = document.getElementById('kpiInheritedTotal');
+    const kpiInhTaxPaid = document.getElementById('kpiInhTaxPaid');
 
-    const greeceNarrative = document.getElementById('greeceNarrative');
+    const gridBoxTitle = document.getElementById('gridBoxTitle');
+    const inspectorBar = document.getElementById('inspectorBar');
     const dynamicComparison = document.getElementById('dynamicComparison');
     const eventFeed = document.getElementById('eventFeed');
 
@@ -664,10 +835,19 @@
     const trendCanvas = document.getElementById('trendCanvas');
 
     let agents = [];
+    let nextAgentId = 1;
     let tick = 0;
-    let totalJumps = 0;
+    let totalTrades = 0;
+    let totalBankruptcies = 0;
+    let totalBirths = 0;
+    let totalDeaths = 0;
+    let totalInheritedWealth = 0;
+    let totalInheritanceTax = 0;
     let timer = null;
     let trendSeries = [];
+    let tradeMarkers = [];
+    let bankruptcyMarkers = [];
+    let inspectedCell = null;
 
     function clamp(x, lo, hi) {
       return Math.max(lo, Math.min(hi, x));
@@ -684,14 +864,14 @@
       return n.toLocaleString('el-GR', { minimumFractionDigits: d, maximumFractionDigits: d });
     }
 
-    function getGridDims(popCount) {
-      // Προσαρμογή πλέγματος ώστε έως 1.000 agents να χωρούν άνετα και να φαίνονται καθαρά
-      const cols = Math.round(42 + (popCount / 1000) * 26); // 44..68
-      const rows = Math.round(28 + (popCount / 1000) * 16); // 29..44
+    function getGridSpec() {
+      const size = Number(gridSizeSlider.value); // 20..100
+      const cols = size;
+      const rows = size;
       const wall = {
         x1: Math.round(cols * 0.56),
         x2: Math.round(cols * 0.88),
-        y1: Math.round(rows * 0.2),
+        y1: Math.round(rows * 0.20),
         y2: Math.round(rows * 0.76),
         gateTopY: Math.round(rows * 0.38),
         gateBotY: Math.round(rows * 0.58)
@@ -713,105 +893,110 @@
       return x === wall.x1 && (y === wall.gateTopY || y === wall.gateBotY);
     }
 
-    function addLog(msg, isJump = false) {
+    function addLog(msg, cls = '') {
       const p = document.createElement('p');
-      if (isJump) p.className = 'jump-ev';
+      if (cls) p.className = cls;
       p.textContent = `[t=${tick}] ${msg}`;
       eventFeed.prepend(p);
+      while (eventFeed.children.length > 90) {
+        eventFeed.removeChild(eventFeed.lastChild);
+      }
+    }
+
+    function spawnAgent({ inside = false, x = null, y = null, skill = null, wealth = null, age = null, generation = 0 }) {
+      const { cols, rows, wall } = getGridSpec();
+      const id = nextAgentId++;
+      const eliteSpread = Number(eliteSkillSlider.value) / 100;
+
+      const sk = skill !== null
+        ? clamp(skill, 0.12, 0.99)
+        : inside
+          ? clamp(0.55 + (Math.random() - 0.35) * (0.25 + eliteSpread * 0.55), 0.2, 0.99)
+          : clamp(0.48 + 0.22 * randn(), 0.12, 0.92);
+
+      let ax = x, ay = y;
+      if (ax === null || ay === null) {
+        if (inside) {
+          ax = wall.x1 + 1 + Math.floor(Math.random() * Math.max(1, wall.x2 - wall.x1 - 1));
+          ay = wall.y1 + 1 + Math.floor(Math.random() * Math.max(1, wall.y2 - wall.y1 - 1));
+        } else {
+          let guards = 0;
+          do {
+            ax = Math.floor(Math.random() * cols);
+            ay = Math.floor(Math.random() * rows);
+            guards++;
+          } while (guards < 200 && (isInsideWalls(ax, ay, wall) || isOnOuterPerimeter(ax, ay, wall)));
+          if (isInsideWalls(ax, ay, wall) || isOnOuterPerimeter(ax, ay, wall)) {
+            ax = Math.max(0, wall.x1 - 1);
+            ay = wall.y1;
+          }
+        }
+      }
+
+      const wVal = wealth !== null
+        ? Math.max(100, wealth)
+        : inside
+          ? 24000 + Math.random() * 68000
+          : 500 + Math.random() * 6000;
+
+      const gifted = sk >= 0.74 || wVal >= 12000;
+
+      return {
+        id,
+        x: clamp(ax, 0, cols - 1),
+        y: clamp(ay, 0, rows - 1),
+        skill: sk,
+        gifted,
+        inside,
+        caste: inside ? 'upper' : (sk >= 0.46 ? 'mid' : 'lower'),
+        employed: inside ? true : Math.random() < 0.8,
+        wealth: wVal,
+        income: inside ? 4500 + Math.random() * 4500 : 850 + sk * 1150,
+        age: age !== null ? age : Math.floor(Math.random() * 55),
+        maxAge: 75 + Math.floor(Math.random() * 35),
+        generation,
+        birthFlash: generation > 0 ? 14 : 0,
+        jumpFlash: 0,
+        tradeFlash: 0
+      };
     }
 
     function initSimulation() {
-      const n = Number(popSlider.value);
-      const { cols, rows, wall } = getGridDims(n);
+      const targetPop = Number(popSlider.value);
+      const { cols, rows } = getGridSpec();
       agents = [];
+      nextAgentId = 1;
       tick = 0;
-      totalJumps = 0;
+      totalTrades = 0;
+      totalBankruptcies = 0;
+      totalBirths = 0;
+      totalDeaths = 0;
+      totalInheritedWealth = 0;
+      totalInheritanceTax = 0;
       trendSeries = [];
+      tradeMarkers = [];
+      bankruptcyMarkers = [];
 
-      const initialInnerCount = Math.max(6, Math.round(n * 0.05));
+      const maxCells = Math.max(12, cols * rows - 20);
+      const initCount = Math.min(targetPop, maxCells);
+      const initialInnerCount = Math.max(6, Math.round(initCount * 0.06));
 
-      for (let i = 0; i < n; i++) {
-        const gifted = Math.random() < 0.14;
-        const skill = gifted
-          ? clamp(0.78 + 0.16 * Math.random(), 0.72, 0.99)
-          : clamp(0.48 + 0.22 * randn(), 0.12, 0.86);
-
-        const inside = i < initialInnerCount;
-        let x, y;
-        if (inside) {
-          x = wall.x1 + 1 + Math.floor(Math.random() * Math.max(1, wall.x2 - wall.x1 - 1));
-          y = wall.y1 + 1 + Math.floor(Math.random() * Math.max(1, wall.y2 - wall.y1 - 1));
-        } else {
-          do {
-            x = Math.floor(Math.random() * cols);
-            y = Math.floor(Math.random() * rows);
-          } while (isInsideWalls(x, y, wall) || isOnOuterPerimeter(x, y, wall));
-        }
-
-        const wealth = inside
-          ? 25000 + Math.random() * 65000
-          : gifted
-            ? 4000 + Math.random() * 11000
-            : 400 + Math.random() * 5500;
-
-        agents.push({
-          id: i,
-          x,
-          y,
-          skill,
-          gifted,
-          inside,
-          caste: inside ? 'upper' : (skill >= 0.46 ? 'mid' : 'lower'),
-          employed: Math.random() < 0.82,
-          wealth,
-          income: inside ? 4500 + Math.random() * 4500 : 850 + skill * 1150,
-          jumpFlash: 0
-        });
+      for (let i = 0; i < initCount; i++) {
+        agents.push(spawnAgent({ inside: i < initialInnerCount, generation: 0 }));
       }
 
-      recordTrend(0, Number(diffusionSlider.value) / 100);
-      addLog(`Δημιουργήθηκαν ${n} πράκτορες σε πλέγμα ${cols}×${rows} (${initialInnerCount} εντός των τειχών).`);
+      recordTrend(0, Number(diffusionSlider.value));
+      addLog(`Αρχικοποίηση: ${initCount} πράκτορες σε πλέγμα ${cols}×${rows} (${initialInnerCount} εντός τειχών).`);
       renderAll();
     }
 
-    function syncPopulationCount() {
-      const targetN = Number(popSlider.value);
-      const { cols, rows, wall } = getGridDims(targetN);
+    function syncGridAndPopulation() {
+      const { cols, rows, wall } = getGridSpec();
+      const targetPop = Number(popSlider.value);
+      const maxCells = Math.max(12, cols * rows - 20);
+      const desired = Math.min(targetPop, maxCells);
 
-      if (agents.length < targetN) {
-        const addCount = targetN - agents.length;
-        for (let k = 0; k < addCount; k++) {
-          const id = agents.length;
-          const gifted = Math.random() < 0.14;
-          const skill = gifted
-            ? clamp(0.78 + 0.16 * Math.random(), 0.72, 0.99)
-            : clamp(0.48 + 0.22 * randn(), 0.12, 0.86);
-          let x, y;
-          do {
-            x = Math.floor(Math.random() * cols);
-            y = Math.floor(Math.random() * rows);
-          } while (isInsideWalls(x, y, wall) || isOnOuterPerimeter(x, y, wall));
-
-          agents.push({
-            id,
-            x,
-            y,
-            skill,
-            gifted,
-            inside: false,
-            caste: skill >= 0.46 ? 'mid' : 'lower',
-            employed: Math.random() < 0.8,
-            wealth: gifted ? 4500 + Math.random() * 9000 : 500 + Math.random() * 5000,
-            income: 850 + skill * 1100,
-            jumpFlash: 0
-          });
-        }
-      } else if (agents.length > targetN) {
-        agents.length = targetN;
-      }
-
-      // Επανατοποθέτηση συντεταγμένων εντός των νέων ορίων πλέγματος
-      agents.forEach(a => {
+      for (const a of agents) {
         if (a.inside) {
           a.x = clamp(a.x, wall.x1 + 1, wall.x2 - 1);
           a.y = clamp(a.y, wall.y1 + 1, wall.y2 - 1);
@@ -822,7 +1007,14 @@
             a.x = Math.max(0, wall.x1 - 2);
           }
         }
-      });
+      }
+
+      while (agents.length < desired) {
+        agents.push(spawnAgent({ inside: false, generation: 0 }));
+      }
+      if (agents.length > desired) {
+        agents.length = desired;
+      }
     }
 
     function computeGini(values) {
@@ -859,7 +1051,6 @@
     }
 
     function computeMeasuredDiffusion(diffSliderVal) {
-      // Μετρήσιμος δείκτης διάχυσης [0..1] από την παράμετρο διάχυσης, την ισοκατανομή δεξιοτήτων και τη γεφυροποίηση καστών
       const dParam = diffSliderVal / 100;
       const n = agents.length || 1;
       const meanSkill = agents.reduce((s, a) => s + a.skill, 0) / n;
@@ -879,49 +1070,234 @@
       const gini = computeGini(agents.map(a => a.income));
       const { index } = computeMeasuredDiffusion(diffVal);
       trendSeries.push({ tick: t, gini, diffusion: index });
+      if (trendSeries.length > 400) {
+        trendSeries.shift();
+      }
+    }
+
+    function distributeInheritance(deadAgent, inhTax, heirsCount) {
+      const grossEstate = Math.max(0, deadAgent.wealth);
+      const taxAmt = grossEstate * inhTax;
+      const netEstate = Math.max(0, grossEstate - taxAmt);
+
+      totalInheritanceTax += taxAmt;
+      totalInheritedWealth += netEstate;
+
+      if (agents.length === 0 || netEstate <= 0) return { taxAmt, netEstate };
+
+      // Ταξινόμηση ζωντανών agents κατά εγγύτητα και νεότερη γενιά για διαδοχή
+      const ranked = [...agents].sort((a, b) => {
+        const da = Math.abs(a.x - deadAgent.x) + Math.abs(a.y - deadAgent.y) - (a.generation > deadAgent.generation ? 5 : 0);
+        const db = Math.abs(b.x - deadAgent.x) + Math.abs(b.y - deadAgent.y) - (b.generation > deadAgent.generation ? 5 : 0);
+        return da - db;
+      });
+
+      const recipients = ranked.slice(0, Math.min(heirsCount, ranked.length));
+      const shareEach = netEstate / recipients.length;
+      for (const h of recipients) {
+        h.wealth += shareEach;
+        if (h.wealth >= 12000) h.gifted = true;
+      }
+
+      return { taxAmt, netEstate };
+    }
+
+    function runEliteCellTrades(wall, tradeEnabled, tradeProb, skillWeight, riskLevel) {
+      if (!tradeEnabled) return { trades: 0, bankrupts: 0 };
+
+      // Ομαδοποίηση αποκλειστικά πρακτόρων ΕΝΤΟΣ των τειχών ανά κελί (x,y)
+      const cellMap = new Map();
+      for (const a of agents) {
+        if (!a.inside) continue;
+        const key = `${a.x},${a.y}`;
+        if (!cellMap.has(key)) cellMap.set(key, []);
+        cellMap.get(key).push(a);
+      }
+
+      let stepTrades = 0;
+      let stepBankrupts = 0;
+      const bankruptcyThreshold = 3500 + riskLevel * 6500;
+
+      for (const group of cellMap.values()) {
+        if (group.length < 2) continue;
+        if (Math.random() > tradeProb) continue;
+
+        // Τυχαία επιλογή δύο πρακτόρων στο ίδιο κελί εντός τειχών
+        const idxA = Math.floor(Math.random() * group.length);
+        let idxB = Math.floor(Math.random() * group.length);
+        if (idxB === idxA) idxB = (idxA + 1) % group.length;
+
+        const a = group[idxA];
+        const b = group[idxB];
+
+        // Συνδυασμός ικανότητας και στοχαστικού παράγοντα
+        const skillDiff = a.skill - b.skill; // θετικό αν το A είναι πιο ικανό
+        const skillAdvantage = clamp(0.5 + skillDiff * (0.6 + skillWeight * 0.9), 0.12, 0.88);
+        const luck = Math.random();
+        const aWins = (skillWeight * skillAdvantage + (1 - skillWeight) * luck) >= 0.5;
+
+        const winner = aWins ? a : b;
+        const loser = aWins ? b : a;
+
+        // Ελαφριά βελτίωση δεξιότητας του νικητή και μικρή διάχυση δεξιότητας στον ηττημένο
+        winner.skill = clamp(winner.skill + 0.015 * skillWeight, 0.12, 0.99);
+        loser.skill = clamp(loser.skill + 0.006 * skillWeight, 0.12, 0.99);
+
+        const stakeBase = Math.min(loser.wealth, winner.wealth) * (0.06 + riskLevel * 0.28);
+        const skillBonus = clamp(1 + Math.abs(skillDiff) * (0.5 + skillWeight), 0.7, 1.8);
+        const amount = Math.max(250, stakeBase * skillBonus);
+
+        const actualTransfer = Math.min(loser.wealth - 100, amount);
+        if (actualTransfer > 0) {
+          loser.wealth -= actualTransfer;
+          winner.wealth += actualTransfer * (1 - Number(taxSlider.value) / 100 * 0.25);
+          a.tradeFlash = 10;
+          b.tradeFlash = 10;
+          stepTrades += 1;
+          totalTrades += 1;
+          tradeMarkers.push({ x: a.x, y: a.y, ttl: 12 });
+
+          if (stepTrades <= 4) {
+            addLog(
+              `Συναλλαγή ελίτ σε (${a.x},${a.y}): #${winner.id} (ικ. ${formatGR(winner.skill, 2)}) κέρδισε ${formatGR(actualTransfer, 0)} € από #${loser.id} (ικ. ${formatGR(loser.skill, 2)}).`,
+              'trade-ev'
+            );
+          }
+        }
+
+        // Έλεγχος χρεοκοπίας εσωτερικού agent
+        if (loser.inside && loser.wealth < bankruptcyThreshold) {
+          loser.inside = false;
+          loser.caste = loser.skill >= 0.46 ? 'mid' : 'lower';
+          loser.x = Math.max(0, wall.x1 - 1);
+          loser.y = clamp(loser.y, 0, getGridSpec().rows - 1);
+          loser.jumpFlash = 0;
+          stepBankrupts += 1;
+          totalBankruptcies += 1;
+          bankruptcyMarkers.push({ x: loser.x, y: loser.y, ttl: 18 });
+
+          addLog(
+            `ΧΡΕΟΚΟΠΙΑ ΕΛΙΤ: Ο #${loser.id} έπεσε στα ${formatGR(loser.wealth, 0)} € και εξήλθε εκτός των τειχών!`,
+            'bankrupt-ev'
+          );
+        }
+      }
+
+      return { trades: stepTrades, bankrupts: stepBankrupts };
     }
 
     function stepSimulation() {
-      if (tick >= MAX_TICKS) {
-        stopSimulation();
+      const maxTicks = Number(maxTicksSlider.value);
+      if (tick >= maxTicks) {
+        stopSim();
         return;
       }
-      syncPopulationCount();
+
+      syncGridAndPopulation();
       tick += 1;
 
-      const n = agents.length;
-      const { cols, rows, wall } = getGridDims(n);
+      const { cols, rows, wall } = getGridSpec();
+      const deathRate = Number(replacementSlider.value) / 100;
+      const birthRate = Number(fertilitySlider.value) / 100;
+      const inhTax = Number(inhTaxSlider.value) / 100;
+      const heirsCount = Number(heirsSlider.value);
+
+      const tradeEnabled = eliteTradeToggle.checked;
+      const tradeProb = Number(tradeFreqSlider.value) / 100;
+      const skillWeight = Number(eliteSkillSlider.value) / 100;
+      const riskLevel = Number(tradeRiskSlider.value) / 100;
+
+      const diffRate = Number(diffusionSlider.value) / 100;
+      const gatePerm = Number(gateSlider.value) / 100;
       const auto = Number(autoSlider.value) / 100;
       const tax = Number(taxSlider.value) / 100;
       const ubiTarget = Number(ubiSlider.value);
-      const gatePerm = Number(gateSlider.value) / 100;
-      const diffRate = Number(diffusionSlider.value) / 100;
 
+      const n = Math.max(1, agents.length);
       const robotOutput = (140000 + auto * 480000) * (n / 400) * (0.96 + 0.08 * Math.random());
       const taxRevenue = robotOutput * tax * 0.78;
-      const paidUbi = ubiTarget <= 0 ? 0 : Math.min(ubiTarget, (taxRevenue * 0.85) / Math.max(1, n));
+      const paidUbi = ubiTarget <= 0 ? 0 : Math.min(ubiTarget, (taxRevenue * 0.85) / n);
       const oligarchPool = robotOutput * (1 - tax * 0.78) * 0.64;
 
-      let stepJumps = 0;
+      let stepBirths = 0;
+      let stepDeaths = 0;
+      let stepInhTax = 0;
 
-      // 1. Κίνηση πρακτόρων, έλεγχος «προικισμένου» κύκλου & μεταπηδήσεις εντός των τειχών
-      agents.forEach(a => {
+      // 1. Ηλικία, Θάνατος, Φόρος Κληρονομιάς & Μεταβίβαση σε Διαδόχους
+      const survivors = [];
+      const deceased = [];
+
+      for (const a of agents) {
+        a.age += 1;
+        if (a.birthFlash > 0) a.birthFlash -= 1;
         if (a.jumpFlash > 0) a.jumpFlash -= 1;
+        if (a.tradeFlash > 0) a.tradeFlash -= 1;
+
+        const ageFactor = a.age > 65 ? 1 + (a.age - 65) * 0.045 : 0.75;
+        const pDie = clamp(deathRate * ageFactor, 0.0005, 0.35);
+
+        if (a.age >= a.maxAge || Math.random() < pDie) {
+          deceased.push(a);
+        } else {
+          survivors.push(a);
+        }
+      }
+
+      agents = survivors;
+
+      for (const d of deceased) {
+        stepDeaths += 1;
+        totalDeaths += 1;
+        const { taxAmt } = distributeInheritance(d, inhTax, heirsCount);
+        stepInhTax += taxAmt;
+      }
+
+      // 2. Γέννηση Απογόνων (χαμηλός ρυθμός αντικατάστασης)
+      const newbornPool = [];
+      const targetCap = Math.min(Number(popSlider.value) + 150, Math.max(20, cols * rows - 20));
+
+      for (const parent of agents) {
+        if (agents.length + newbornPool.length >= targetCap) break;
+        const reproductiveAge = parent.age >= 18 && parent.age <= 58;
+        const pBirth = reproductiveAge ? birthRate : birthRate * 0.2;
+        if (Math.random() < pBirth) {
+          const childSkill = clamp(parent.skill * 0.72 + (0.45 + 0.2 * randn()) * 0.28 + diffRate * 0.05, 0.12, 0.99);
+          const seedWealth = parent.inside ? 2500 + parent.wealth * 0.04 : 300 + parent.wealth * 0.03;
+          const child = spawnAgent({
+            inside: false,
+            x: clamp(parent.x + Math.floor(Math.random() * 3) - 1, 0, cols - 1),
+            y: clamp(parent.y + Math.floor(Math.random() * 3) - 1, 0, rows - 1),
+            skill: childSkill,
+            wealth: seedWealth,
+            age: 0,
+            generation: parent.generation + 1
+          });
+          newbornPool.push(child);
+          stepBirths += 1;
+          totalBirths += 1;
+        }
+      }
+
+      agents.push(...newbornPool);
+
+      // 3. Κίνηση, Μεταπηδήσεις Εντός Τειχών, Διάχυση, Κάστες & Εισόδημα
+      const curN = Math.max(1, agents.length);
+      const innerAgents = agents.filter(a => a.inside);
+      const innerShare = innerAgents.length > 0 ? oligarchPool / innerAgents.length : 0;
+      const empBase = clamp(0.95 - auto * 0.72, 0.12, 0.96);
+
+      for (const a of agents) {
         a.gifted = a.skill >= 0.74 || a.wealth >= 12000;
 
         if (!a.inside && a.gifted) {
-          const pJump = clamp((0.02 + gatePerm * 0.34) * (0.65 + a.skill * 0.65), 0, 0.55);
+          const pJump = clamp((0.015 + gatePerm * 0.28) * (0.65 + a.skill * 0.65), 0, 0.5);
           if (Math.random() < pJump) {
             a.inside = true;
             a.x = wall.x1 + 1 + Math.floor(Math.random() * Math.max(1, wall.x2 - wall.x1 - 1));
             a.y = wall.y1 + 1 + Math.floor(Math.random() * Math.max(1, wall.y2 - wall.y1 - 1));
-            a.wealth += 9000 + a.skill * 12000;
-            a.jumpFlash = 16;
-            totalJumps += 1;
-            stepJumps += 1;
-            if (stepJumps <= 3) {
-              addLog(`Πράκτορας #${a.id} (δεξιότητα ${formatGR(a.skill, 2)}) μεταπήδησε εντός των τειχών!`, true);
-            }
+            a.wealth += 8000 + a.skill * 10000;
+            a.jumpFlash = 14;
+            totalJumpsSafeInc();
           }
         }
 
@@ -934,7 +1310,7 @@
           if (nx > wall.x1 && nx < wall.x2 && ny > wall.y1 && ny < wall.y2) {
             a.x = nx;
             a.y = ny;
-          } else if (a.wealth < 4000 && Math.random() < 0.14) {
+          } else if (a.wealth < 4000 && Math.random() < 0.12) {
             a.inside = false;
             a.x = Math.max(0, wall.x1 - 1);
             a.y = wall.gateTopY;
@@ -943,31 +1319,21 @@
           if (!isOnOuterPerimeter(nx, ny, wall)) {
             a.x = nx;
             a.y = ny;
-          } else if (isGateCell(nx, ny, wall) && a.gifted && Math.random() < gatePerm * 0.25) {
+          } else if (isGateCell(nx, ny, wall) && a.gifted && Math.random() < gatePerm * 0.22) {
             a.inside = true;
             a.x = wall.x1 + 1;
             a.y = ny;
-            a.jumpFlash = 16;
-            totalJumps += 1;
-            stepJumps += 1;
+            a.jumpFlash = 14;
+            totalJumpsSafeInc();
           }
         }
-      });
 
-      // 2. Διάχυση δεξιοτήτων/πλούτου, κάστες, απασχόληση & εισόδημα
-      const innerAgents = agents.filter(a => a.inside);
-      const innerShare = innerAgents.length > 0 ? oligarchPool / innerAgents.length : 0;
-      const empBase = clamp(0.95 - auto * 0.72, 0.12, 0.96);
-
-      agents.forEach(a => {
-        // Διάχυση με γειτονικούς πράκτορες στο πλέγμα
         if (diffRate > 0) {
-          const peer = agents[(a.id * 29 + tick * 7) % n];
+          const peer = agents[(a.id * 31 + tick * 11) % curN];
           const dist = Math.abs(peer.x - a.x) + Math.abs(peer.y - a.y);
-          if (dist <= 5) {
-            a.skill = clamp(a.skill + (peer.skill - a.skill) * diffRate * 0.16, 0.1, 0.99);
-            // Μικρή διάχυση πλούτου/συμμετοχής όταν είναι ενεργή η διάχυση και η φορολογία
-            const wealthTransfer = (a.wealth - peer.wealth) * diffRate * 0.025;
+          if (dist <= Math.max(3, Math.round(cols * 0.08))) {
+            a.skill = clamp(a.skill + (peer.skill - a.skill) * diffRate * 0.15, 0.1, 0.99);
+            const wealthTransfer = (a.wealth - peer.wealth) * diffRate * 0.02;
             a.wealth = Math.max(100, a.wealth - wealthTransfer);
           }
         }
@@ -975,7 +1341,7 @@
         if (a.inside) {
           a.caste = 'upper';
           a.employed = true;
-          a.wealth += innerShare * 0.24 * (1 - tax * 0.35);
+          a.wealth += innerShare * 0.22 * (1 - tax * 0.35);
           a.income = innerShare * (0.78 + 0.44 * Math.random()) + paidUbi * 0.3;
         } else {
           const pEmp = clamp(empBase + (a.skill - 0.52) * 0.35, 0.06, 0.97);
@@ -988,17 +1354,33 @@
           a.income = Math.max(0, wage + capReturn + diffusionBonus + paidUbi);
           a.wealth = Math.max(100, a.wealth + (a.income - 1150) * 0.18);
         }
-      });
+      }
 
-      if (stepJumps > 3) {
-        addLog(`Συνολικά ${stepJumps} μεταπηδήσεις εντός των τειχών σε αυτόν τον κύκλο.`, true);
-      } else if (tick % 15 === 0) {
-        const { index } = computeMeasuredDiffusion(Number(diffusionSlider.value));
-        addLog(`Κύκλος ${tick}: Gini=${formatGR(computeGini(agents.map(a => a.income)), 2)} | Διάχυση=${formatGR(index, 2)} | UBI=${formatGR(paidUbi, 0)}€.`);
+      // 4. Συναλλαγές πλούσιων agents εντός των τειχών σε κοινό κελί & έλεγχος χρεοκοπίας
+      runEliteCellTrades(wall, tradeEnabled, tradeProb, skillWeight, riskLevel);
+
+      // Ενημέρωση / απόσβεση οπτικών δεικτών συναλλαγών και χρεοκοπιών
+      tradeMarkers = tradeMarkers
+        .map(m => ({ ...m, ttl: m.ttl - 1 }))
+        .filter(m => m.ttl > 0);
+      bankruptcyMarkers = bankruptcyMarkers
+        .map(m => ({ ...m, ttl: m.ttl - 1 }))
+        .filter(m => m.ttl > 0);
+
+      if (stepBirths > 0 && tick % 3 === 0) {
+        addLog(`Γεννήθηκαν ${stepBirths} απόγονοι.`, 'birth-ev');
+      }
+      if (stepDeaths > 0 && tick % 3 === 0) {
+        addLog(`Απεβίωσαν ${stepDeaths} πράκτορες | Φόρος κληρ.: ${formatGR(stepInhTax, 0)} €.`);
       }
 
       recordTrend(tick, Number(diffusionSlider.value));
       renderAll();
+    }
+
+    let jumpCounter = 0;
+    function totalJumpsSafeInc() {
+      jumpCounter += 1;
     }
 
     function drawGrid() {
@@ -1007,23 +1389,26 @@
       const h = gridCanvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      const { cols, rows, wall } = getGridDims(agents.length);
+      const { cols, rows, wall } = getGridSpec();
       const cw = w / cols;
       const ch = h / rows;
 
-      ctx.strokeStyle = 'rgba(32, 49, 82, 0.28)';
-      ctx.lineWidth = 1;
-      for (let c = 0; c <= cols; c += 2) {
-        ctx.beginPath();
-        ctx.moveTo(c * cw, 0);
-        ctx.lineTo(c * cw, h);
-        ctx.stroke();
-      }
-      for (let r = 0; r <= rows; r += 2) {
-        ctx.beginPath();
-        ctx.moveTo(0, r * ch);
-        ctx.lineTo(w, r * ch);
-        ctx.stroke();
+      if (cols <= 60) {
+        ctx.strokeStyle = 'rgba(32, 49, 82, 0.20)';
+        ctx.lineWidth = 1;
+        const step = cols <= 35 ? 1 : 2;
+        for (let c = 0; c <= cols; c += step) {
+          ctx.beginPath();
+          ctx.moveTo(c * cw, 0);
+          ctx.lineTo(c * cw, h);
+          ctx.stroke();
+        }
+        for (let r = 0; r <= rows; r += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * ch);
+          ctx.lineTo(w, r * ch);
+          ctx.stroke();
+        }
       }
 
       const wx = wall.x1 * cw;
@@ -1035,7 +1420,7 @@
       ctx.fillRect(wx, wy, ww, wh);
 
       ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(wx, wy);
       ctx.lineTo(wx + ww, wy);
@@ -1053,36 +1438,42 @@
 
       ctx.fillStyle = '#facc15';
       [wall.gateTopY, wall.gateBotY].forEach(gy => {
-        ctx.fillRect(wx - 2, gy * ch + 1, 5, Math.max(4, ch - 2));
+        ctx.fillRect(wx - 2, gy * ch + 1, 5, Math.max(3, ch - 2));
       });
 
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 11px system-ui';
-      ctx.fillText('ΑΝΩΤΕΡΗ ΚΑΣΤΑ (ΚΛΕΙΣΤΑ ΤΕΙΧΗ)', wx + 8, wy + 15);
+      ctx.fillText('ΑΝΩΤΕΡΗ ΚΑΣΤΑ', wx + 6, wy + 14);
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = '11px system-ui';
-      ctx.fillText('Ευρύτερος κύκλος «προικισμένων» & μεσαίας/κατώτερης κάστας', 12, 18);
+      ctx.fillText(`Πλέγμα ${cols}×${rows} | Πράκτορες: ${agents.length}`, 12, 18);
 
-      const radius = clamp(Math.min(cw, ch) * 0.36, 2.1, 6.5);
+      const radius = clamp(Math.min(cw, ch) * 0.38, 1.8, 6.5);
 
-      agents.forEach(a => {
+      for (const a of agents) {
         const cx = (a.x + 0.5) * cw;
         const cy = (a.y + 0.5) * ch;
 
-        if (!a.inside && a.gifted) {
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
-          ctx.lineWidth = 1.2;
+        if (a.birthFlash > 0) {
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(cx, cy, radius * 1.48, 0, Math.PI * 2);
+          ctx.arc(cx, cy, radius * 1.85, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (!a.inside && a.gifted) {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        if (a.jumpFlash > 0) {
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 1.8;
+        if (a.tradeFlash > 0) {
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(cx, cy, radius * 2.1, 0, Math.PI * 2);
+          ctx.arc(cx, cy, radius * 1.95, 0, Math.PI * 2);
           ctx.stroke();
         }
 
@@ -1095,7 +1486,41 @@
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
-      });
+      }
+
+      // Οπτική σήμανση συναλλαγών σε κοινό κελί εντός τειχών
+      for (const tm of tradeMarkers) {
+        const cx = (tm.x + 0.5) * cw;
+        const cy = (tm.y + 0.5) * ch;
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.9)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(4, radius * 2.4), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Οπτική σήμανση χρεοκοπιών
+      for (const bm of bankruptcyMarkers) {
+        const cx = (bm.x + 0.5) * cw;
+        const cy = (bm.y + 0.5) * ch;
+        const r = Math.max(4, radius * 1.8);
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy - r);
+        ctx.lineTo(cx + r, cy + r);
+        ctx.moveTo(cx + r, cy - r);
+        ctx.lineTo(cx - r, cy + r);
+        ctx.stroke();
+      }
+
+      if (inspectedCell) {
+        const sx = inspectedCell.x * cw;
+        const sy = inspectedCell.y * ch;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx, sy, cw, ch);
+      }
     }
 
     function drawLorenzDual(pInc, lInc, lWealth) {
@@ -1123,7 +1548,6 @@
         ctx.fillText((v * 100).toFixed(0) + '%', pad.left - 4, toY(v) + 3);
       }
 
-      // Ισότητα
       ctx.beginPath();
       ctx.moveTo(toX(0), toY(0));
       ctx.lineTo(toX(1), toY(1));
@@ -1132,7 +1556,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Ελλάδα (~0.32)
       ctx.beginPath();
       for (let i = 0; i <= 10; i++) {
         const pi = i / 10;
@@ -1144,7 +1567,6 @@
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Πλούτος
       ctx.beginPath();
       for (let i = 0; i < pInc.length; i++) {
         if (i === 0) ctx.moveTo(toX(pInc[i]), toY(lWealth[i]));
@@ -1154,7 +1576,6 @@
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      // Εισόδημα
       ctx.beginPath();
       for (let i = 0; i < pInc.length; i++) {
         if (i === 0) ctx.moveTo(toX(pInc[i]), toY(lInc[i]));
@@ -1238,7 +1659,9 @@
       }
 
       if (trendSeries.length < 2) return;
-      const xAt = t => pad.left + (t / Math.max(1, MAX_TICKS)) * pw;
+      const startTick = trendSeries[0].tick;
+      const endTick = Math.max(startTick + 1, trendSeries[trendSeries.length - 1].tick);
+      const xAt = t => pad.left + ((t - startTick) / (endTick - startTick)) * pw;
 
       ctx.beginPath();
       trendSeries.forEach((pt, idx) => {
@@ -1263,14 +1686,54 @@
       ctx.stroke();
     }
 
+    function updateInspectorText() {
+      if (!inspectedCell) return;
+      const { cols, rows, wall } = getGridSpec();
+      const { x, y } = inspectedCell;
+      if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+
+      const here = agents.filter(a => a.x === x && a.y === y);
+      const zone = isInsideWalls(x, y, wall)
+        ? 'Εντός Τειχών (Ανώτερη Κάστα)'
+        : isGateCell(x, y, wall)
+          ? 'Πύλη Τειχών'
+          : 'Ευρύτερος Χώρος';
+
+      if (here.length === 0) {
+        inspectorBar.textContent = `Κελί (${x},${y}) — ${zone}: Κενό κελί (0 πράκτορες).`;
+        return;
+      }
+
+      const avgSk = here.reduce((s, a) => s + a.skill, 0) / here.length;
+      const totW = here.reduce((s, a) => s + a.wealth, 0);
+      const maxGen = Math.max(...here.map(a => a.generation));
+      inspectorBar.textContent =
+        `Κελί (${x},${y}) — ${zone} | Πράκτορες: ${here.length} | Μ.Ο. ικανότητας: ${formatGR(avgSk, 2)} | Συνολικός πλούτος: ${formatGR(totW, 0)} € | Γενιά έως G${maxGen}.`;
+    }
+
     function renderAll() {
+      const maxTicks = Number(maxTicksSlider.value);
+      const gSize = Number(gridSizeSlider.value);
+      const heirsCount = Number(heirsSlider.value);
       const n = agents.length;
+
+      maxTicksVal.textContent = maxTicks.toLocaleString('el-GR');
+      gridSizeVal.textContent = `${gSize} × ${gSize}`;
       popVal.textContent = n.toLocaleString('el-GR');
+      tradeFreqVal.textContent = tradeFreqSlider.value + '%';
+      eliteSkillVal.textContent = eliteSkillSlider.value + '%';
+      tradeRiskVal.textContent = tradeRiskSlider.value + '%';
+      replacementVal.textContent = formatGR(Number(replacementSlider.value), 1) + '%';
+      fertilityVal.textContent = formatGR(Number(fertilitySlider.value), 1) + '%';
+      inhTaxVal.textContent = inhTaxSlider.value + '%';
+      heirsVal.textContent = heirsCount === 1 ? '1 διάδοχος' : `${heirsCount} διάδοχοι`;
       diffusionVal.textContent = diffusionSlider.value + '%';
       gateSliderVal.textContent = gateSlider.value + '%';
       autoSliderVal.textContent = autoSlider.value + '%';
       taxSliderVal.textContent = taxSlider.value + '%';
       ubiSliderVal.textContent = Number(ubiSlider.value).toLocaleString('el-GR') + ' €';
+
+      gridBoxTitle.textContent = `Πλέγμα ${gSize}×${gSize} | Κάστες, Συναλλαγές Ελίτ, Χρεοκοπίες & Κληρονομιά`;
 
       const incList = agents.map(a => a.income);
       const wealthList = agents.map(a => a.wealth);
@@ -1302,16 +1765,13 @@
       midBar.style.width = clamp(midIncPct, 2, 100) + '%';
       lowerBar.style.width = clamp(lowerIncPct, 2, 100) + '%';
 
-      const auto = Number(autoSlider.value) / 100;
-      const tax = Number(taxSlider.value) / 100;
-      const ubiTarget = Number(ubiSlider.value);
-      const robotOutput = (140000 + auto * 480000) * (n / 400);
-      const paidUbi = ubiTarget <= 0 ? 0 : Math.min(ubiTarget, (robotOutput * tax * 0.78 * 0.85) / Math.max(1, n));
-      const empPct = (agents.filter(a => a.employed).length / Math.max(1, n)) * 100;
-      const giftedOutside = agents.filter(a => !a.inside && a.gifted).length;
+      const avgEliteSkill = upperAgents.length > 0
+        ? upperAgents.reduce((s, a) => s + a.skill, 0) / upperAgents.length
+        : 0;
 
-      tickPill.textContent = `Κύκλος: ${tick} / ${MAX_TICKS}`;
-      jumpPill.textContent = `Μεταπηδήσεις: ${totalJumps}`;
+      tickPill.textContent = `Κύκλος: ${tick} / ${maxTicks}`;
+      tradePill.textContent = `Συναλλαγές: ${totalTrades}`;
+      bankruptPill.textContent = `Χρεοκοπίες Ελίτ: ${totalBankruptcies}`;
 
       const diffGr = giniInc - GREECE_GINI;
       const sign = diffGr >= 0 ? '+' : '';
@@ -1322,34 +1782,58 @@
       kpiGreeceComp.textContent = `Ελλάδα ~0,32 (${sign}${formatGR(diffGr, 2)})`;
 
       kpiGiniWealth.textContent = formatGR(giniWealth, 2);
+      kpiEliteSkillAvg.textContent = `Μ.Ο. ικαν. ελίτ: ${formatGR(avgEliteSkill, 2)}`;
       kpiDiffusionMetric.textContent = formatGR(diffIdx, 2);
-      kpiGapMetric.textContent = `Χάσμα ανώτερης–κατώτερης: ${formatGR(casteGap, 1)}%`;
+      kpiGapMetric.textContent = `Χάσμα κάστας: ${formatGR(casteGap, 1)}%`;
 
       kpiTop20.textContent = formatGR(incLor.top20, 1) + '%';
       kpiBot50.textContent = 'Κάτω 50%: ' + formatGR(incLor.bottom50, 1) + '%';
-      kpiInnerGifted.textContent = `${upperAgents.length} / ${giftedOutside}`;
-      kpiJumpRate.textContent = `Μεταπηδήσεις: ${totalJumps}`;
-      kpiPaidUbi.textContent = formatGR(paidUbi, 0) + ' €';
-      kpiEmpRate.textContent = 'Απασχόληση: ' + formatGR(empPct, 0) + '%';
+      kpiTradesBankrupts.textContent = `${totalTrades} / ${totalBankruptcies}`;
+      kpiBirthsDeaths.textContent = `Γενν.: ${totalBirths} | Θάν.: ${totalDeaths}`;
+      kpiInheritedTotal.textContent = formatGR(totalInheritedWealth, 0) + ' €';
+      kpiInhTaxPaid.textContent = `Φόρος κληρ.: ${formatGR(totalInheritanceTax, 0)} €`;
 
       if (Math.abs(diffGr) <= 0.03) {
-        dynamicComparison.textContent = `Με ${n} πράκτορες και δείκτη διάχυσης ${formatGR(diffIdx, 2)}, το Gini εισοδήματος (${formatGR(giniInc, 2)}) βρίσκεται κοντά στο επίπεδο της Ελλάδας (~0,32).`;
+        dynamicComparison.textContent = `Στον κύκλο ${tick}, με ${totalTrades} συναλλαγές ελίτ και ${totalBankruptcies} χρεοκοπίες, το Gini εισοδήματος (${formatGR(giniInc, 2)}) βρίσκεται κοντά στην Ελλάδα (~0,32), ενώ το Gini πλούτου είναι ${formatGR(giniWealth, 2)}.`;
       } else if (diffGr > 0.03) {
-        dynamicComparison.textContent = `Η ανισότητα εισοδήματος (${formatGR(giniInc, 2)}) είναι υψηλότερη από την Ελλάδα (~0,32), με την ανώτερη κάστα να συγκεντρώνει ${formatGR(upperIncPct, 1)}% του εισοδήματος.`;
+        dynamicComparison.textContent = `Το Gini εισοδήματος (${formatGR(giniInc, 2)}) και πλούτου (${formatGR(giniWealth, 2)}) υπερβαίνουν το σημείο αναφοράς της Ελλάδας (~0,32), καθώς η διαγενεακή μεταβίβαση σε ${heirsCount} διάδοχο(-ους) και η συγκέντρωση εντός τειχών ενισχύουν τις ανισότητες.`;
       } else {
-        dynamicComparison.textContent = `Η ανισότητα εισοδήματος (${formatGR(giniInc, 2)}) είναι χαμηλότερη από την Ελλάδα (~0,32), καθώς η διάχυση (${formatGR(diffIdx, 2)}), η φορολογία και το UBI στηρίζουν ευρύτερα στρώματα.`;
+        dynamicComparison.textContent = `Το Gini εισοδήματος (${formatGR(giniInc, 2)}) είναι χαμηλότερο από την Ελλάδα (~0,32), καθώς ο φόρος κληρονομιάς (${inhTaxSlider.value}%), η διάχυση (${formatGR(diffIdx, 2)}) και η αναδιανομή περιορίζουν τη συγκέντρωση.`;
       }
 
+      updateInspectorText();
       drawGrid();
       drawLorenzDual(incLor.p, incLor.L, wealthLor.L);
       drawParetoDual(incLor.deciles, wealthLor.deciles);
       drawTrend();
     }
 
+    function pickGridCellFromEvent(evt) {
+      const rect = gridCanvas.getBoundingClientRect();
+      const { cols, rows } = getGridSpec();
+      const relX = (evt.clientX - rect.left) / rect.width;
+      const relY = (evt.clientY - rect.top) / rect.height;
+      const gx = clamp(Math.floor(relX * cols), 0, cols - 1);
+      const gy = clamp(Math.floor(relY * rows), 0, rows - 1);
+      return { x: gx, y: gy };
+    }
+
+    gridCanvas.addEventListener('mousemove', evt => {
+      inspectedCell = pickGridCellFromEvent(evt);
+      updateInspectorText();
+      drawGrid();
+    });
+
+    gridCanvas.addEventListener('click', evt => {
+      inspectedCell = pickGridCellFromEvent(evt);
+      updateInspectorText();
+      drawGrid();
+    });
+
     function startSim() {
       if (timer) return;
       document.getElementById('playBtn').textContent = '⏸ Παύση';
-      timer = setInterval(stepSimulation, 130);
+      timer = setInterval(stepSimulation, 85);
     }
 
     function stopSim() {
@@ -1369,9 +1853,12 @@
       stepSimulation();
     });
 
-    document.getElementById('step20Btn').addEventListener('click', () => {
+    document.getElementById('step50Btn').addEventListener('click', () => {
       stopSim();
-      for (let i = 0; i < 20; i++) stepSimulation();
+      for (let i = 0; i < 50; i++) {
+        if (tick >= Number(maxTicksSlider.value)) break;
+        stepSimulation();
+      }
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
@@ -1385,35 +1872,85 @@
         btn.classList.add('active');
         const p = btn.dataset.preset;
         if (p === 'greece') {
+          eliteTradeToggle.checked = true;
+          tradeFreqSlider.value = 65;
+          eliteSkillSlider.value = 55;
+          tradeRiskSlider.value = 45;
+          replacementSlider.value = 1.2;
+          fertilitySlider.value = 1.2;
+          inhTaxSlider.value = 20;
+          heirsSlider.value = 2;
           diffusionSlider.value = 25;
           gateSlider.value = 25;
           autoSlider.value = 55;
           taxSlider.value = 15;
           ubiSlider.value = 450;
-        } else if (p === 'casteLock') {
-          diffusionSlider.value = 5;
-          gateSlider.value = 6;
-          autoSlider.value = 92;
-          taxSlider.value = 4;
+        } else if (p === 'eliteArena') {
+          eliteTradeToggle.checked = true;
+          tradeFreqSlider.value = 95;
+          eliteSkillSlider.value = 82;
+          tradeRiskSlider.value = 88;
+          replacementSlider.value = 0.8;
+          fertilitySlider.value = 0.9;
+          inhTaxSlider.value = 5;
+          heirsSlider.value = 1;
+          diffusionSlider.value = 10;
+          gateSlider.value = 15;
+          autoSlider.value = 85;
+          taxSlider.value = 8;
+          ubiSlider.value = 200;
+        } else if (p === 'dynasty') {
+          eliteTradeToggle.checked = true;
+          tradeFreqSlider.value = 35;
+          eliteSkillSlider.value = 40;
+          tradeRiskSlider.value = 25;
+          replacementSlider.value = 0.6;
+          fertilitySlider.value = 0.7;
+          inhTaxSlider.value = 3;
+          heirsSlider.value = 2;
+          diffusionSlider.value = 8;
+          gateSlider.value = 8;
+          autoSlider.value = 80;
+          taxSlider.value = 6;
           ubiSlider.value = 150;
         } else if (p === 'highDiffusion') {
+          eliteTradeToggle.checked = true;
+          tradeFreqSlider.value = 55;
+          eliteSkillSlider.value = 50;
+          tradeRiskSlider.value = 40;
+          replacementSlider.value = 1.6;
+          fertilitySlider.value = 1.6;
+          inhTaxSlider.value = 52;
+          heirsSlider.value = 3;
           diffusionSlider.value = 78;
-          gateSlider.value = 75;
-          autoSlider.value = 80;
-          taxSlider.value = 48;
-          ubiSlider.value = 1500;
+          gateSlider.value = 72;
+          autoSlider.value = 75;
+          taxSlider.value = 45;
+          ubiSlider.value = 1400;
         }
         renderAll();
       });
     });
 
-    popSlider.addEventListener('input', () => {
-      syncPopulationCount();
+    maxTicksSlider.addEventListener('input', () => renderAll());
+
+    gridSizeSlider.addEventListener('input', () => {
+      syncGridAndPopulation();
       renderAll();
     });
 
-    [diffusionSlider, gateSlider, autoSlider, taxSlider, ubiSlider].forEach(el => {
+    popSlider.addEventListener('input', () => {
+      syncGridAndPopulation();
+      renderAll();
+    });
+
+    [
+      eliteTradeToggle, tradeFreqSlider, eliteSkillSlider, tradeRiskSlider,
+      replacementSlider, fertilitySlider, inhTaxSlider, heirsSlider,
+      diffusionSlider, gateSlider, autoSlider, taxSlider, ubiSlider
+    ].forEach(el => {
       el.addEventListener('input', () => renderAll());
+      el.addEventListener('change', () => renderAll());
     });
 
     initSimulation();
