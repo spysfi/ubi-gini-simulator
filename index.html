@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ABM Προσομοιωτής Καστών, Συναλλαγών Ελίτ, Χρεοκοπιών & Κληρονομιάς</title>
+  <meta name="description" content="Agent-based προσομοίωση κοινωνίας με ρομπότ και AI που αντικαθιστούν εργαζόμενους, ελίτ πίσω από τείχη, γενιές, κληρονομιά και σύγκριση με την Ελλάδα." />
+  <meta property="og:title" content="ABM: Κοινωνία με Ρομπότ, Τείχη, Γενιές & Κληρονομιά" />
+  <meta property="og:description" content="Διαδραστικό μοντέλο πρακτόρων με έτοιμα σενάρια και σύγκριση με τα στοιχεία της ΕΛΣΤΑΤ." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏰%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #060b16;
@@ -450,6 +454,52 @@
       color: var(--gold);
       font-weight: 700;
     }
+
+    .scenario-desc {
+      margin: -6px 0 14px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--sky);
+      background: rgba(56, 189, 248, 0.07);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.mini-table th,
+    table.mini-table td {
+      padding: 6px 8px;
+      text-align: right;
+      border-bottom: 1px solid rgba(32, 49, 82, 0.8);
+    }
+
+    table.mini-table th:first-child,
+    table.mini-table td:first-child { text-align: left; }
+
+    table.mini-table th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .delta-up { color: var(--rose); font-weight: 700; }
+    .delta-down { color: var(--emerald); font-weight: 700; }
+
+    .gen-summary, .src-note {
+      margin: 8px 0 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -478,7 +528,12 @@
       <button class="btn" data-preset="eliteArena">Σκληρός Ανταγωνισμός Ελίτ &amp; Χρεοκοπίες</button>
       <button class="btn" data-preset="dynasty">Δυναστική Κληρονομιά &amp; Χαμηλός Φόρος</button>
       <button class="btn" data-preset="highDiffusion">Υψηλή Διάχυση, Κληρονομικός Φόρος &amp; UBI</button>
+      <button class="btn" data-preset="walled">Κλειστά Τείχη (Τεχνοφεουδαρχία)</button>
+      <button class="btn" data-preset="shock">Αυτοματοποίηση χωρίς Πολιτική</button>
+      <button class="btn" data-preset="welfare">Κοινωνικό Κράτος &amp; Επανεκπαίδευση</button>
+      <button class="btn" data-preset="merit">Αριστοκρατία Ικανοτήτων</button>
     </div>
+    <p class="scenario-desc" id="scenarioDesc"></p>
 
     <div class="layout">
       <aside class="card">
@@ -631,6 +686,62 @@
           <input type="range" id="ubiSlider" min="0" max="2000" step="50" value="450" />
         </div>
 
+        <div class="section-label">Ρομπότ, Ιδιοκτησία, Τείχη &amp; Γενιές</div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="autoGrowSlider">Επιτάχυνση Αυτοματοποίησης</label>
+            <span class="val" id="autoGrowSliderVal">0</span>
+          </div>
+          <div class="hint">0 – 20 ποσ. μονάδες ανά 100 κύκλους, πάνω από το βασικό επίπεδο.</div>
+          <input type="range" id="autoGrowSlider" min="0" max="20" step="1" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="ownSlider">Συγκέντρωση Ιδιοκτησίας Ρομπότ στην Ελίτ</label>
+            <span class="val" id="ownSliderVal">64</span>
+          </div>
+          <div class="hint">20% – 100% της παραγωγής ρομπότ που καταλήγει εντός τειχών. Κάτω από 64%, η διαφορά διαχέεται στους εκτός τειχών.</div>
+          <input type="range" id="ownSlider" min="20" max="100" step="1" value="64" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="wallCostSlider">Κόστος Ασφάλειας Τειχών</label>
+            <span class="val" id="wallCostSliderVal">0</span>
+          </div>
+          <div class="hint">0% – 40% της παραγωγής της ελίτ που καταναλώνεται σε φύλαξη.</div>
+          <input type="range" id="wallCostSlider" min="0" max="40" step="1" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="skillHerSlider">Κληρονομικότητα Ικανοτήτων</label>
+            <span class="val" id="skillHerSliderVal">72</span>
+          </div>
+          <div class="hint">0% – 95%: πόσο κληρονομούν οι απόγονοι τις ικανότητες των γονέων.</div>
+          <input type="range" id="skillHerSlider" min="0" max="95" step="1" value="72" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="classInhSlider">Ταξική Κληρονομικότητα (Γέννηση Εντός Τειχών)</label>
+            <span class="val" id="classInhSliderVal">30</span>
+          </div>
+          <div class="hint">0% – 100%: πιθανότητα ένας απόγονος ελίτ να γεννηθεί εντός των τειχών.</div>
+          <input type="range" id="classInhSlider" min="0" max="100" step="1" value="30" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="eduSlider">Δημόσια Εκπαίδευση / Επανεκπαίδευση</label>
+            <span class="val" id="eduSliderVal">0</span>
+          </div>
+          <div class="hint">0% – 100%: βελτιώνει δεξιότητες εκτός τειχών, κοστίζει από το UBI.</div>
+          <input type="range" id="eduSlider" min="0" max="100" step="1" value="0" />
+        </div>
+
         <div class="caste-bars">
           <h3>Κοινωνικές Κάστες &amp; Συμμετοχή στο Συνολικό Εισόδημα</h3>
 
@@ -735,14 +846,44 @@
           </div>
         </section>
 
+        <section class="card">
+          <div class="box">
+            <div class="box-head">
+              <h2 class="box-title">Γενιές, Κληρονομιά &amp; Κινητικότητα</h2>
+              <span class="box-sub">Ανά γενιά απογόνων (0 = αρχικός πληθυσμός)</span>
+            </div>
+            <div class="table-wrap">
+              <table class="mini-table">
+                <thead>
+                  <tr><th>Γενιά</th><th>Πληθυσμός</th><th>Εντός τειχών</th><th>Μ.Ο. πλούτου</th><th>Μ.Ο. ικανότητας</th></tr>
+                </thead>
+                <tbody id="genBody"></tbody>
+              </table>
+            </div>
+            <p class="gen-summary" id="genSummary"></p>
+          </div>
+        </section>
+
         <section class="card bottom-grid">
           <div class="box gr-bench">
             <div class="box-head">
               <h2 class="box-title">Σύγκριση με τη Σύγχρονη Ελληνική Κοινωνία</h2>
               <span class="box-sub">Σημείο αναφοράς: Gini ≈ 0,32 (31,6%)</span>
             </div>
-            <p id="greeceNarrative">
-              Η σύγχρονη Ελλάδα παρουσιάζει μέτρια εισοδηματική ανισότητα (Gini ≈ 0,32), με έντονο ρόλο της οικογενειακής/κληρονομικής περιουσίας, της μικρομεσαίας διάρθρωσης και των κοινωνικών μεταβιβάσεων.
+            <div class="table-wrap">
+              <table class="mini-table">
+                <thead>
+                  <tr><th>Δείκτης</th><th>Μοντέλο</th><th>Ελλάδα</th><th>Διαφορά</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Gini εισοδήματος</td><td id="grGiniM">—</td><td>0,316</td><td id="grGiniD">—</td></tr>
+                  <tr><td>Λόγος S80/S20</td><td id="grS80M">—</td><td>5,18</td><td id="grS80D">—</td></tr>
+                  <tr><td>Κίνδυνος φτώχειας (&lt;60% διαμέσου)</td><td id="grPovM">—</td><td>19,6%</td><td id="grPovD">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="src-note" id="greeceNarrative">
+              Πηγή Ελλάδας: ΕΛΣΤΑΤ, Έρευνα Εισοδήματος και Συνθηκών Διαβίωσης 2025 (εισόδημα 2024). Στην ίδια έρευνα το 27,5% του πληθυσμού βρίσκεται σε κίνδυνο φτώχειας ή κοινωνικού αποκλεισμού. Το μοντέλο είναι σχηματικό και δεν έχει βαθμονομηθεί στα ελληνικά δεδομένα, οπότε οι διαφορές δείχνουν κατεύθυνση και όχι ακριβές μέγεθος.
             </p>
             <p id="dynamicComparison">
               Παρακολούθησε πώς οι συναλλαγές εντός των τειχών, η διαφορά ικανοτήτων, οι χρεοκοπίες και η κληρονομιά μεταβάλλουν το Gini και τον πλούτο σε σχέση με την Ελλάδα.
@@ -782,6 +923,12 @@
     const autoSlider = document.getElementById('autoSlider');
     const taxSlider = document.getElementById('taxSlider');
     const ubiSlider = document.getElementById('ubiSlider');
+    const autoGrowSlider = document.getElementById('autoGrowSlider');
+    const ownSlider = document.getElementById('ownSlider');
+    const wallCostSlider = document.getElementById('wallCostSlider');
+    const skillHerSlider = document.getElementById('skillHerSlider');
+    const classInhSlider = document.getElementById('classInhSlider');
+    const eduSlider = document.getElementById('eduSlider');
 
     const maxTicksVal = document.getElementById('maxTicksVal');
     const gridSizeVal = document.getElementById('gridSizeVal');
@@ -798,6 +945,12 @@
     const autoSliderVal = document.getElementById('autoSliderVal');
     const taxSliderVal = document.getElementById('taxSliderVal');
     const ubiSliderVal = document.getElementById('ubiSliderVal');
+    const autoGrowSliderVal = document.getElementById('autoGrowSliderVal');
+    const ownSliderVal = document.getElementById('ownSliderVal');
+    const wallCostSliderVal = document.getElementById('wallCostSliderVal');
+    const skillHerSliderVal = document.getElementById('skillHerSliderVal');
+    const classInhSliderVal = document.getElementById('classInhSliderVal');
+    const eduSliderVal = document.getElementById('eduSliderVal');
 
     const tickPill = document.getElementById('tickPill');
     const tradePill = document.getElementById('tradePill');
@@ -903,7 +1056,7 @@
       }
     }
 
-    function spawnAgent({ inside = false, x = null, y = null, skill = null, wealth = null, age = null, generation = 0 }) {
+    function spawnAgent({ inside = false, x = null, y = null, skill = null, wealth = null, age = null, generation = 0, parentId = null, bornInside = false }) {
       const { cols, rows, wall } = getGridSpec();
       const id = nextAgentId++;
       const eliteSpread = Number(eliteSkillSlider.value) / 100;
@@ -955,6 +1108,8 @@
         age: age !== null ? age : Math.floor(Math.random() * 55),
         maxAge: 75 + Math.floor(Math.random() * 35),
         generation,
+        parentId,
+        bornInside,
         birthFlash: generation > 0 ? 14 : 0,
         jumpFlash: 0,
         tradeFlash: 0
@@ -976,6 +1131,7 @@
       trendSeries = [];
       tradeMarkers = [];
       bankruptcyMarkers = [];
+      jumpCounter = 0;
 
       const maxCells = Math.max(12, cols * rows - 20);
       const initCount = Math.min(targetPop, maxCells);
@@ -1087,8 +1243,8 @@
 
       // Ταξινόμηση ζωντανών agents κατά εγγύτητα και νεότερη γενιά για διαδοχή
       const ranked = [...agents].sort((a, b) => {
-        const da = Math.abs(a.x - deadAgent.x) + Math.abs(a.y - deadAgent.y) - (a.generation > deadAgent.generation ? 5 : 0);
-        const db = Math.abs(b.x - deadAgent.x) + Math.abs(b.y - deadAgent.y) - (b.generation > deadAgent.generation ? 5 : 0);
+        const da = Math.abs(a.x - deadAgent.x) + Math.abs(a.y - deadAgent.y) - (a.generation > deadAgent.generation ? 5 : 0) - (a.parentId === deadAgent.id ? 1000 : 0);
+        const db = Math.abs(b.x - deadAgent.x) + Math.abs(b.y - deadAgent.y) - (b.generation > deadAgent.generation ? 5 : 0) - (b.parentId === deadAgent.id ? 1000 : 0);
         return da - db;
       });
 
@@ -1186,6 +1342,12 @@
       return { trades: stepTrades, bankrupts: stepBankrupts };
     }
 
+    function effectiveAuto() {
+      const base = Number(autoSlider.value) / 100;
+      const growth = Number(autoGrowSlider.value) / 100;
+      return clamp(base + growth * (tick / 100), 0, 0.98);
+    }
+
     function stepSimulation() {
       const maxTicks = Number(maxTicksSlider.value);
       if (tick >= maxTicks) {
@@ -1209,15 +1371,21 @@
 
       const diffRate = Number(diffusionSlider.value) / 100;
       const gatePerm = Number(gateSlider.value) / 100;
-      const auto = Number(autoSlider.value) / 100;
+      const auto = effectiveAuto();
+      const ownShare = Number(ownSlider.value) / 100;
+      const wallCost = Number(wallCostSlider.value) / 100;
+      const skillHer = Number(skillHerSlider.value) / 100;
+      const classInh = Number(classInhSlider.value) / 100;
+      const edu = Number(eduSlider.value) / 100;
       const tax = Number(taxSlider.value) / 100;
       const ubiTarget = Number(ubiSlider.value);
 
       const n = Math.max(1, agents.length);
       const robotOutput = (140000 + auto * 480000) * (n / 400) * (0.96 + 0.08 * Math.random());
       const taxRevenue = robotOutput * tax * 0.78;
-      const paidUbi = ubiTarget <= 0 ? 0 : Math.min(ubiTarget, (taxRevenue * 0.85) / n);
-      const oligarchPool = robotOutput * (1 - tax * 0.78) * 0.64;
+      const paidUbi = ubiTarget <= 0 ? 0 : Math.min(ubiTarget, (taxRevenue * (0.85 - edu * 0.3)) / n);
+      const oligarchPool = robotOutput * (1 - tax * 0.78) * ownShare * (1 - wallCost);
+      const outsidePool = robotOutput * (1 - tax * 0.78) * Math.max(0, 0.64 - ownShare);
 
       let stepBirths = 0;
       let stepDeaths = 0;
@@ -1261,16 +1429,30 @@
         const reproductiveAge = parent.age >= 18 && parent.age <= 58;
         const pBirth = reproductiveAge ? birthRate : birthRate * 0.2;
         if (Math.random() < pBirth) {
-          const childSkill = clamp(parent.skill * 0.72 + (0.45 + 0.2 * randn()) * 0.28 + diffRate * 0.05, 0.12, 0.99);
-          const seedWealth = parent.inside ? 2500 + parent.wealth * 0.04 : 300 + parent.wealth * 0.03;
+          const childSkill = clamp(parent.skill * skillHer + (0.45 + 0.2 * randn()) * (1 - skillHer) + diffRate * 0.05, 0.12, 0.99);
+          const bornInside = parent.inside && Math.random() < classInh;
+          const seedWealth = bornInside
+            ? 12000 + parent.wealth * 0.08
+            : parent.inside ? 2500 + parent.wealth * 0.04 : 300 + parent.wealth * 0.03;
+          let cx = clamp(parent.x + Math.floor(Math.random() * 3) - 1, 0, cols - 1);
+          let cy = clamp(parent.y + Math.floor(Math.random() * 3) - 1, 0, rows - 1);
+          if (bornInside) {
+            cx = clamp(cx, wall.x1 + 1, wall.x2 - 1);
+            cy = clamp(cy, wall.y1 + 1, wall.y2 - 1);
+          } else if (parent.inside) {
+            cx = Math.max(0, wall.x1 - 1);
+            cy = wall.gateTopY;
+          }
           const child = spawnAgent({
-            inside: false,
-            x: clamp(parent.x + Math.floor(Math.random() * 3) - 1, 0, cols - 1),
-            y: clamp(parent.y + Math.floor(Math.random() * 3) - 1, 0, rows - 1),
+            inside: bornInside,
+            x: cx,
+            y: cy,
             skill: childSkill,
             wealth: seedWealth,
             age: 0,
-            generation: parent.generation + 1
+            generation: parent.generation + 1,
+            parentId: parent.id,
+            bornInside
           });
           newbornPool.push(child);
           stepBirths += 1;
@@ -1284,6 +1466,7 @@
       const curN = Math.max(1, agents.length);
       const innerAgents = agents.filter(a => a.inside);
       const innerShare = innerAgents.length > 0 ? oligarchPool / innerAgents.length : 0;
+      const outsideShare = outsidePool / Math.max(1, curN - innerAgents.length);
       const empBase = clamp(0.95 - auto * 0.72, 0.12, 0.96);
 
       for (const a of agents) {
@@ -1348,10 +1531,13 @@
           a.employed = Math.random() < pEmp;
           a.caste = a.skill >= 0.46 ? 'mid' : 'lower';
 
+          if (edu > 0) {
+            a.skill = clamp(a.skill + edu * 0.006 * Math.max(0, 0.85 - a.skill), 0.1, 0.99);
+          }
           const wage = a.employed ? (900 + a.skill * 1500) * (1 - auto * 0.22) : 0;
           const capReturn = a.wealth * 0.025 * (1 - tax * 0.45);
           const diffusionBonus = diffRate * 160 * a.skill;
-          a.income = Math.max(0, wage + capReturn + diffusionBonus + paidUbi);
+          a.income = Math.max(0, wage + capReturn + diffusionBonus + paidUbi + outsideShare * 0.5);
           a.wealth = Math.max(100, a.wealth + (a.income - 1150) * 0.18);
         }
       }
@@ -1711,6 +1897,65 @@
         `Κελί (${x},${y}) — ${zone} | Πράκτορες: ${here.length} | Μ.Ο. ικανότητας: ${formatGR(avgSk, 2)} | Συνολικός πλούτος: ${formatGR(totW, 0)} € | Γενιά έως G${maxGen}.`;
     }
 
+    function renderGreeceTable(incList, giniInc) {
+      const sorted = [...incList].sort((a, b) => a - b);
+      const n = sorted.length;
+      if (n < 5) return;
+      const k = Math.max(1, Math.floor(n * 0.2));
+      const bottom = sorted.slice(0, k).reduce((s, v) => s + v, 0);
+      const top = sorted.slice(n - k).reduce((s, v) => s + v, 0);
+      const s80 = bottom > 0 ? top / bottom : null;
+      const median = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      const pov = (sorted.filter(v => v < 0.6 * median).length / n) * 100;
+
+      const rows = [
+        ['grGini', giniInc, 0.316, 2, 0.03, ''],
+        ['grS80', s80, 5.18, 2, 0.4, ''],
+        ['grPov', pov, 19.6, 1, 2, '%']
+      ];
+      for (const [id, val, ref, d, tol, unit] of rows) {
+        const mEl = document.getElementById(id + 'M');
+        const dEl = document.getElementById(id + 'D');
+        if (val === null || !isFinite(val)) {
+          mEl.textContent = '—';
+          dEl.textContent = '—';
+          dEl.className = '';
+          continue;
+        }
+        const diff = val - ref;
+        mEl.textContent = formatGR(val, d) + unit;
+        dEl.textContent = (diff >= 0 ? '+' : '') + formatGR(diff, d) + (unit ? ' μ.' : '');
+        dEl.className = Math.abs(diff) <= tol ? '' : (diff > 0 ? 'delta-up' : 'delta-down');
+      }
+    }
+
+    function renderGenerations() {
+      const body = document.getElementById('genBody');
+      const byGen = new Map();
+      for (const a of agents) {
+        const g = Math.min(a.generation, 7);
+        if (!byGen.has(g)) byGen.set(g, []);
+        byGen.get(g).push(a);
+      }
+      const keys = [...byGen.keys()].sort((x, y) => x - y);
+      body.innerHTML = keys.map(g => {
+        const list = byGen.get(g);
+        const m = list.length;
+        const insidePct = (list.filter(a => a.inside).length / m) * 100;
+        const avgW = list.reduce((s, a) => s + a.wealth, 0) / m;
+        const avgS = list.reduce((s, a) => s + a.skill, 0) / m;
+        return `<tr><td>${g === 7 ? '7+' : g}</td><td>${m}</td><td>${formatGR(insidePct, 1)}%</td><td>${formatGR(avgW, 0)} €</td><td>${formatGR(avgS, 2)}</td></tr>`;
+      }).join('');
+
+      const inner = agents.filter(a => a.inside);
+      const heredPct = inner.length ? (inner.filter(a => a.bornInside).length / inner.length) * 100 : 0;
+      const maxGen = agents.reduce((mx, a) => Math.max(mx, a.generation), 0);
+      document.getElementById('genSummary').textContent =
+        `Κληρονομική ελίτ: ${formatGR(heredPct, 1)}% των ατόμων εντός τειχών γεννήθηκαν εντός τειχών. ` +
+        `Είσοδοι από έξω: ${jumpCounter}. Νεότερη γενιά: ${maxGen}. ` +
+        `Πραγματική αυτοματοποίηση: ${formatGR(effectiveAuto() * 100, 0)}%.`;
+    }
+
     function renderAll() {
       const maxTicks = Number(maxTicksSlider.value);
       const gSize = Number(gridSizeSlider.value);
@@ -1732,6 +1977,12 @@
       autoSliderVal.textContent = autoSlider.value + '%';
       taxSliderVal.textContent = taxSlider.value + '%';
       ubiSliderVal.textContent = Number(ubiSlider.value).toLocaleString('el-GR') + ' €';
+      autoGrowSliderVal.textContent = '+' + autoGrowSlider.value + ' μ./100 κύκλους';
+      ownSliderVal.textContent = ownSlider.value + '%';
+      wallCostSliderVal.textContent = wallCostSlider.value + '%';
+      skillHerSliderVal.textContent = skillHerSlider.value + '%';
+      classInhSliderVal.textContent = classInhSlider.value + '%';
+      eduSliderVal.textContent = eduSlider.value + '%';
 
       gridBoxTitle.textContent = `Πλέγμα ${gSize}×${gSize} | Κάστες, Συναλλαγές Ελίτ, Χρεοκοπίες & Κληρονομιά`;
 
@@ -1801,6 +2052,9 @@
         dynamicComparison.textContent = `Το Gini εισοδήματος (${formatGR(giniInc, 2)}) είναι χαμηλότερο από την Ελλάδα (~0,32), καθώς ο φόρος κληρονομιάς (${inhTaxSlider.value}%), η διάχυση (${formatGR(diffIdx, 2)}) και η αναδιανομή περιορίζουν τη συγκέντρωση.`;
       }
 
+      renderGreeceTable(incList, giniInc);
+      renderGenerations();
+
       updateInspectorText();
       drawGrid();
       drawLorenzDual(incLor.p, incLor.L, wealthLor.L);
@@ -1866,69 +2120,86 @@
       initSimulation();
     });
 
+    const PRESETS = {
+      greece: {
+        desc: 'Σημείο αναφοράς: μέτρια ανισότητα, ήπια αυτοματοποίηση, φόρος κληρονομιάς 20% και μικρό UBI. Εδώ το μοντέλο συγκρίνεται καλύτερα με τα στοιχεία της ΕΛΣΤΑΤ.',
+        trade: true, tradeFreq: 65, skill: 55, risk: 45, death: 1.2, fert: 1.2, inhTax: 20, heirs: 2,
+        diff: 25, gate: 25, auto: 55, tax: 15, ubi: 450, autoGrow: 0, own: 64, wallCost: 0, skillHer: 72, classInh: 30, edu: 0
+      },
+      eliteArena: {
+        desc: 'Έντονος ανταγωνισμός μέσα στα τείχη: πολλές συναλλαγές, υψηλό ρίσκο, χαμηλός φόρος και υψηλή αυτοματοποίηση. Περιμένεις πολλές χρεοκοπίες ελίτ.',
+        trade: true, tradeFreq: 95, skill: 82, risk: 88, death: 0.8, fert: 0.9, inhTax: 5, heirs: 1,
+        diff: 10, gate: 15, auto: 85, tax: 8, ubi: 200, autoGrow: 0, own: 80, wallCost: 5, skillHer: 60, classInh: 40, edu: 0
+      },
+      dynasty: {
+        desc: 'Δυναστική κληρονομιά: σχεδόν μηδενικός φόρος, ισχυρή μεταβίβαση πλούτου και ικανοτήτων, και σχεδόν κλειστά τείχη.',
+        trade: true, tradeFreq: 35, skill: 40, risk: 25, death: 0.6, fert: 0.7, inhTax: 3, heirs: 2,
+        diff: 8, gate: 8, auto: 80, tax: 6, ubi: 150, autoGrow: 2, own: 85, wallCost: 10, skillHer: 88, classInh: 90, edu: 0
+      },
+      highDiffusion: {
+        desc: 'Ανοιχτή κοινωνία: υψηλός φόρος κληρονομιάς, διάχυση δεξιοτήτων, ευρεία ιδιοκτησία ρομπότ και γενναιόδωρο UBI.',
+        trade: true, tradeFreq: 55, skill: 50, risk: 40, death: 1.6, fert: 1.6, inhTax: 52, heirs: 3,
+        diff: 78, gate: 72, auto: 75, tax: 45, ubi: 1400, autoGrow: 0, own: 30, wallCost: 0, skillHer: 55, classInh: 15, edu: 60
+      },
+      walled: {
+        desc: 'Τεχνοφεουδαρχία: οι ρομποτικές μονάδες ανήκουν σχεδόν εξ ολοκλήρου στην ελίτ, χωρίς φόρους ή UBI, με κλειστές πύλες και μεγάλο κόστος φύλαξης. Η αυτοματοποίηση επιταχύνεται.',
+        trade: true, tradeFreq: 70, skill: 35, risk: 30, death: 0.8, fert: 1.0, inhTax: 0, heirs: 1,
+        diff: 3, gate: 2, auto: 92, tax: 0, ubi: 0, autoGrow: 4, own: 100, wallCost: 25, skillHer: 90, classInh: 95, edu: 0
+      },
+      shock: {
+        desc: 'Ραγδαία αυτοματοποίηση χωρίς αντίδραση του κράτους: ξεκινά στο 30% και ανεβαίνει γρήγορα, με σχεδόν μηδενική φορολόγηση και UBI. Παρακολούθησε τη διάβρωση της μεσαίας κάστας.',
+        trade: true, tradeFreq: 60, skill: 50, risk: 45, death: 1.2, fert: 1.2, inhTax: 10, heirs: 2,
+        diff: 20, gate: 20, auto: 30, tax: 5, ubi: 100, autoGrow: 14, own: 85, wallCost: 5, skillHer: 72, classInh: 60, edu: 0
+      },
+      welfare: {
+        desc: 'Κοινωνικό κράτος: υψηλή φορολόγηση ρομπότ, UBI, εκπαίδευση και επανεκπαίδευση, φόρος κληρονομιάς 45% και μεγαλύτερο μερίδιο ιδιοκτησίας για τους πολλούς.',
+        trade: true, tradeFreq: 55, skill: 50, risk: 40, death: 1.4, fert: 1.4, inhTax: 45, heirs: 3,
+        diff: 60, gate: 55, auto: 70, tax: 45, ubi: 1100, autoGrow: 6, own: 40, wallCost: 0, skillHer: 50, classInh: 20, edu: 80
+      },
+      merit: {
+        desc: 'Αριστοκρατία ικανοτήτων: η ικανότητα μετράει πολύ, η κληρονομιά φορολογείται βαριά και οι πύλες είναι ανοιχτές για τους προικισμένους.',
+        trade: true, tradeFreq: 85, skill: 90, risk: 60, death: 1.0, fert: 1.0, inhTax: 60, heirs: 4,
+        diff: 40, gate: 65, auto: 75, tax: 20, ubi: 500, autoGrow: 0, own: 70, wallCost: 5, skillHer: 40, classInh: 10, edu: 40
+      }
+    };
+
+    function showPresetDesc(key) {
+      const el = document.getElementById('scenarioDesc');
+      el.textContent = PRESETS[key] ? 'Σενάριο: ' + PRESETS[key].desc : '';
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      eliteTradeToggle.checked = p.trade;
+      tradeFreqSlider.value = p.tradeFreq;
+      eliteSkillSlider.value = p.skill;
+      tradeRiskSlider.value = p.risk;
+      replacementSlider.value = p.death;
+      fertilitySlider.value = p.fert;
+      inhTaxSlider.value = p.inhTax;
+      heirsSlider.value = p.heirs;
+      diffusionSlider.value = p.diff;
+      gateSlider.value = p.gate;
+      autoSlider.value = p.auto;
+      taxSlider.value = p.tax;
+      ubiSlider.value = p.ubi;
+      autoGrowSlider.value = p.autoGrow;
+      ownSlider.value = p.own;
+      wallCostSlider.value = p.wallCost;
+      skillHerSlider.value = p.skillHer;
+      classInhSlider.value = p.classInh;
+      eduSlider.value = p.edu;
+      showPresetDesc(key);
+    }
+
     document.querySelectorAll('[data-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const p = btn.dataset.preset;
-        if (p === 'greece') {
-          eliteTradeToggle.checked = true;
-          tradeFreqSlider.value = 65;
-          eliteSkillSlider.value = 55;
-          tradeRiskSlider.value = 45;
-          replacementSlider.value = 1.2;
-          fertilitySlider.value = 1.2;
-          inhTaxSlider.value = 20;
-          heirsSlider.value = 2;
-          diffusionSlider.value = 25;
-          gateSlider.value = 25;
-          autoSlider.value = 55;
-          taxSlider.value = 15;
-          ubiSlider.value = 450;
-        } else if (p === 'eliteArena') {
-          eliteTradeToggle.checked = true;
-          tradeFreqSlider.value = 95;
-          eliteSkillSlider.value = 82;
-          tradeRiskSlider.value = 88;
-          replacementSlider.value = 0.8;
-          fertilitySlider.value = 0.9;
-          inhTaxSlider.value = 5;
-          heirsSlider.value = 1;
-          diffusionSlider.value = 10;
-          gateSlider.value = 15;
-          autoSlider.value = 85;
-          taxSlider.value = 8;
-          ubiSlider.value = 200;
-        } else if (p === 'dynasty') {
-          eliteTradeToggle.checked = true;
-          tradeFreqSlider.value = 35;
-          eliteSkillSlider.value = 40;
-          tradeRiskSlider.value = 25;
-          replacementSlider.value = 0.6;
-          fertilitySlider.value = 0.7;
-          inhTaxSlider.value = 3;
-          heirsSlider.value = 2;
-          diffusionSlider.value = 8;
-          gateSlider.value = 8;
-          autoSlider.value = 80;
-          taxSlider.value = 6;
-          ubiSlider.value = 150;
-        } else if (p === 'highDiffusion') {
-          eliteTradeToggle.checked = true;
-          tradeFreqSlider.value = 55;
-          eliteSkillSlider.value = 50;
-          tradeRiskSlider.value = 40;
-          replacementSlider.value = 1.6;
-          fertilitySlider.value = 1.6;
-          inhTaxSlider.value = 52;
-          heirsSlider.value = 3;
-          diffusionSlider.value = 78;
-          gateSlider.value = 72;
-          autoSlider.value = 75;
-          taxSlider.value = 45;
-          ubiSlider.value = 1400;
-        }
-        renderAll();
+        stopSim();
+        applyPreset(btn.dataset.preset);
+        initSimulation();
       });
     });
 
@@ -1947,12 +2218,14 @@
     [
       eliteTradeToggle, tradeFreqSlider, eliteSkillSlider, tradeRiskSlider,
       replacementSlider, fertilitySlider, inhTaxSlider, heirsSlider,
-      diffusionSlider, gateSlider, autoSlider, taxSlider, ubiSlider
+      diffusionSlider, gateSlider, autoSlider, taxSlider, ubiSlider,
+      autoGrowSlider, ownSlider, wallCostSlider, skillHerSlider, classInhSlider, eduSlider
     ].forEach(el => {
       el.addEventListener('input', () => renderAll());
       el.addEventListener('change', () => renderAll());
     });
 
+    showPresetDesc('greece');
     initSimulation();
   </script>
 </body>
